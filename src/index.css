@@ -1,0 +1,177 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-surface: #ffffff; /* cards, inputs, header */
+  --color-heading: #0b1d3a; /* headings and outlines */
+  --color-deep: #0b1d3a; /* hero, footer, headers: navy in both themes */
+  --color-sheet: #dde3ec; /* backdrop behind A4 previews */
+  --color-navy: #0b1d3a;
+  --color-navy-2: #14305c;
+  --color-gold: #c89d3c;
+  --color-gold-ink: #8a6618; /* gold dark enough for text on light backgrounds */
+  --color-paper: #f3f5f8;
+  --color-ink: #13233f;
+  --color-steel: #566580;
+  --color-line: #d6dce6;
+  --font-display: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Tajawal', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-latin: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+}
+
+/* ---------- dark theme: midnight navy surfaces, gold accents, light text ---------- */
+html.dark {
+  --color-paper: #060e1c;
+  --color-surface: #0b1d3a;
+  --color-heading: #f1f5fb;
+  --color-ink: #e3eaf5;
+  --color-steel: #9db0cb;
+  --color-line: #21385c;
+  --color-gold-ink: #dbb45e;
+  --color-navy: #1f4378; /* interactive navy (buttons, active tabs) needs to read against dark surfaces */
+  --color-navy-2: #2b5698;
+  --color-sheet: #0a1830;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+html[lang='en'] {
+  --font-display: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Tajawal', system-ui, sans-serif;
+}
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s, color 0.25s;
+}
+html[lang='en'] body {
+  line-height: 1.6;
+  font-size: 1rem;
+}
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+/* codes, numbers, e-mails must never reorder inside RTL text */
+.ltr-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- hero drawing ---------- */
+.draw-line {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: draw 2.6s cubic-bezier(.3,.7,.2,1) 0.2s forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- form controls ---------- */
+.field {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+.field:focus { border-color: var(--color-heading); outline: 3px solid color-mix(in srgb, var(--color-gold) 45%, transparent); outline-offset: 0; }
+.field-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--color-steel); margin-bottom: 0.25rem; }
+
+/* ---------- A4 sheet ---------- */
+.a4-sheet {
+  width: 210mm;
+  min-height: 296mm;
+  box-sizing: border-box;
+  background: #fff;
+  color: #0f1b30;
+  padding: 12mm 14mm 10mm;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  box-shadow: 0 1px 2px rgb(11 29 58 / .12), 0 18px 40px -12px rgb(11 29 58 / .35);
+  position: relative;
+}
+.a4-sheet h1, .a4-sheet h2, .a4-sheet h3 { font-family: 'Cairo', sans-serif; }
+.a4-sheet table { border-collapse: collapse; width: 100%; }
+.a4-sheet th { background: #0b1d3a; color: #fff; font-weight: 700; padding: 5pt 6pt; font-size: 9.5pt; }
+.a4-sheet td { padding: 5pt 6pt; border-bottom: 0.6pt solid #cfd6e2; vertical-align: top; }
+.a4-sheet .num { direction: ltr; unicode-bidi: isolate; font-family: 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.a4-sheet .bi { display: flex; justify-content: space-between; gap: 8pt; }
+.a4-sheet .ltr-lat { font-family: 'Plus Jakarta Sans', sans-serif; font-size: .88em; }
+.a4-sheet th .bi small { color: #c9d3e5; }
+.a4-sheet .bi small { color: #566580; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; }
+.a4-sheet table, .a4-sheet tr, .a4-sheet .keep { break-inside: avoid; }
+
+/* ruled stationery: 9mm line pitch, writing sits on the line */
+.ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(9mm - 0.4pt), #aab5c8 calc(9mm - 0.4pt), #aab5c8 9mm);
+  line-height: 9mm;
+  font-size: 11.5pt;
+  outline: none;
+}
+
+@page { size: A4; margin: 0; }
+@media print {
+  html, html.dark body, body { background: #fff !important; color: #0f1b30; }
+  .a4-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    zoom: 1 !important;
+    transform: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .print-host { zoom: 1 !important; padding: 0 !important; margin: 0 !important; background: none !important; border: 0 !important; display: block !important; overflow: visible !important; }
+  .print-host * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* ---------- view transitions (respond to a tab press) ---------- */
+.view-in { animation: view-in 0.32s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes view-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media print { .view-in { animation: none !important; } }
+
+/* ---------- printable company profile (public site) ---------- */
+.profile-doc { display: none; }
+.profile-page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fff;
+  color: #0f1b30;
+  font-family: var(--font-body);
+  font-size: 10pt;
+  line-height: 1.5;
+}
+@media print {
+  body[data-print='profile'] #site { display: none !important; }
+  body[data-print='profile'] .profile-doc { display: block; }
+  body[data-print='profile'] .profile-page { break-after: page; page-break-after: always; }
+  body[data-print='profile'] .profile-page:last-child { break-after: auto; page-break-after: auto; }
+  body[data-print='profile'] { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body[data-print='profile'] .profile-doc * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

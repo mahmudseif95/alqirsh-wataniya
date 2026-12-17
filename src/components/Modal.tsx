@@ -1,0 +1,56 @@
+import { X } from 'lucide-react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useApp } from '../context/AppContext'
+
+interface Props {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  footer?: ReactNode
+  wide?: boolean
+}
+
+export function Modal({ title, onClose, children, footer, wide }: Props) {
+  const { t } = useApp()
+  const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    ref.current?.focus()
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      prev?.focus?.()
+    }
+  }, [])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-deep/70 p-3 backdrop-blur-sm print:hidden"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-lg bg-surface shadow-2xl outline-none ${wide ? 'max-w-3xl' : 'max-w-xl'}`}
+      >
+        <div className="flex items-center justify-between border-b border-line bg-deep px-5 py-3 text-white">
+          <h2 className="text-lg font-extrabold">{title}</h2>
+          <button onClick={onClose} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={t('close')}>
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+        <div className="overflow-y-auto p-5">{children}</div>
+        {footer && <div className="flex flex-wrap justify-end gap-3 border-t border-line bg-paper px-5 py-3">{footer}</div>}
+      </div>
+    </div>
+  )
+}

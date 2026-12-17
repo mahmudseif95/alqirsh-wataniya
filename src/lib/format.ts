@@ -1,0 +1,51 @@
+export const sar = (n: number, lang: 'ar' | 'en' = 'en') =>
+  new Intl.NumberFormat(lang === 'ar' ? 'en-US' : 'en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(n) ? n : 0)
+
+export const uid = () => Math.random().toString(36).slice(2, 10)
+
+export const todayISO = () => new Date().toISOString().slice(0, 10)
+
+export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+
+export function totals(items: { qty: number; price: number }[], vatRate = 0.15) {
+  const subtotal = round2(items.reduce((s, i) => s + (Number(i.qty) || 0) * (Number(i.price) || 0), 0))
+  const vat = round2(subtotal * vatRate)
+  return { subtotal, vat, total: round2(subtotal + vat) }
+}
+
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    ta.remove()
+    return ok
+  }
+}
+
+/** QR / vCard link: the admin override, otherwise the address the site is served from. */
+export const effectiveSiteUrl = (c: { siteUrl: string }) => c.siteUrl.trim() || window.location.origin
+
+/** "05xxxxxxxx", "5xxxxxxxx", "+9665xxxxxxxx" -> "9665xxxxxxxx" (digits only, as wa.me expects). */
+export function normalizeSaPhone(input: string): string {
+  const d = input.replace(/\D/g, '')
+  if (!d) return ''
+  if (d.startsWith('00966')) return d.slice(2)
+  if (d.startsWith('966')) return d
+  if (d.startsWith('05')) return '966' + d.slice(1)
+  if (d.startsWith('5') && d.length === 9) return '966' + d
+  return d
+}
+
+/** "9665xxxxxxxx" -> "05xxxxxxxx" for editing. */
+export const toLocalSa = (n: string) => (/^9665\d{8}$/.test(n) ? '0' + n.slice(3) : n)

@@ -1,0 +1,72 @@
+import { BadgeCheck, Download, FolderOpen, MessageSquareQuote, Wrench } from 'lucide-react'
+import { useApp } from '../../context/AppContext'
+import { printProfile } from '../../lib/printProfile'
+import type { DictKey } from '../../data/i18n'
+import { BrandEmblem } from '../BrandEmblem'
+import { Iso } from '../Iso'
+import { PartnersShowcase } from '../PartnersShowcase'
+import { PoleDrawing } from '../PoleDrawing'
+
+const highlights: [DictKey, DictKey][] = [
+  ['hl1t', 'hl1'],
+  ['hl2t', 'hl2'],
+  ['hl3t', 'hl3'],
+  ['hl4t', 'hl4'],
+]
+
+export function HomeView({ go }: { go: (id: string) => void }) {
+  const { t, lang, company } = useApp()
+  const badges = [t('badgeCr'), t('badgeVat'), t('badgeAddress')]
+  const btn = 'inline-flex items-center gap-2 rounded-md px-5 py-3 font-display text-[15px]'
+  return (
+    <>
+      <section className="bg-deep text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-16">
+          <div>
+            <p className="font-display text-base font-bold text-gold">{lang === 'ar' ? company.nameAr : company.nameEn}</p>
+            <h1 className="mt-3 text-4xl font-extrabold leading-[1.25] sm:text-5xl lg:text-[3.4rem]">{t('heroTitle')}</h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80">{t('heroSub')}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button onClick={() => go('projects')} className={`${btn} bg-gold font-extrabold text-navy hover:bg-[#d8ad4a]`}>
+                <FolderOpen size={18} aria-hidden /> {t('ctaProjects')}
+              </button>
+              <button onClick={() => go('services')} className={`${btn} border border-white/40 font-bold hover:border-white hover:bg-white/10`}>
+                <Wrench size={18} aria-hidden /> {t('ctaServices')}
+              </button>
+              <button onClick={() => go('contact')} className={`${btn} font-bold text-white/90 underline decoration-gold decoration-2 underline-offset-8 hover:text-white`}>
+                <MessageSquareQuote size={18} aria-hidden /> {t('ctaQuote')}
+              </button>
+              <button onClick={printProfile} className={`${btn} font-bold text-white/90 underline decoration-gold decoration-2 underline-offset-8 hover:text-white`}>
+                <Download size={18} aria-hidden /> {t('profileDownloadShort')}
+              </button>
+            </div>
+            <ul className="m-0 mt-10 flex list-none flex-wrap gap-x-6 gap-y-3 border-t border-white/15 p-0 pt-6 text-sm font-bold text-white/90">
+              {badges.map((b) => (
+                <li key={b} className="flex items-center gap-2">
+                  <BadgeCheck size={18} className="text-gold" aria-hidden /> {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="grid gap-4 rounded-lg border border-white/15 bg-white/[.04] p-3 sm:p-5">
+            <BrandEmblem dark />
+            <PoleDrawing />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-line bg-surface" aria-label={t('introTitle')}>
+        <ul className="m-0 mx-auto grid max-w-7xl list-none divide-line p-0 sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
+          {highlights.map(([h, b]) => (
+            <li key={h} className="px-6 py-7">
+              <p className="font-display text-xl font-extrabold text-heading"><Iso>{t(h)}</Iso></p>
+              <p className="mt-1 text-[15px] text-steel">{t(b)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <PartnersShowcase className="mx-auto max-w-7xl px-4 py-14 sm:px-6" />
+    </>
+  )
+}
