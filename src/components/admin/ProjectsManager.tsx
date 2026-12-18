@@ -156,7 +156,7 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
           <input id="p-date" type="date" dir="ltr" className="field" value={completion} onChange={(e) => setCompletion(e.target.value)} />
         </div>
         <label className="flex items-center gap-2 self-end pb-2 font-bold text-heading">
-          <input type="checkbox" className="size-5 accent-[#0B1D3A]" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+          <input type="checkbox" className="size-5 accent-navy" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
           {t('fFeatured')}
         </label>
         <div>

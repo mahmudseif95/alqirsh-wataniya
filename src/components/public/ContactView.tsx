@@ -97,7 +97,7 @@ export function ContactView() {
           </div>
           {err && <p role="alert" className="mt-4 font-bold text-red-700 dark:text-red-300">{err}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={whatsapp} disabled={!c.whatsapp} title={c.whatsapp ? undefined : t('notSet')} className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-[#d8ad4a] disabled:cursor-not-allowed disabled:bg-line disabled:text-steel">
+            <button type="button" onClick={whatsapp} disabled={!c.whatsapp} title={c.whatsapp ? undefined : t('notSet')} className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-gold-hover disabled:cursor-not-allowed disabled:bg-line disabled:text-steel">
               <MessageCircle size={18} aria-hidden /> {t('sendWhatsapp')}
             </button>
             <button type="button" onClick={email} className="inline-flex items-center gap-2 rounded-md bg-navy px-5 py-3 font-display text-[15px] font-extrabold text-white hover:bg-navy-2">

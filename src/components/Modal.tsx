@@ -31,7 +31,7 @@ export function Modal({ title, onClose, children, footer, wide }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-deep/70 p-3 backdrop-blur-sm print:hidden"
+      className="fixed inset-0 z-50 grid place-items-center bg-scrim/60 p-3 backdrop-blur-sm print:hidden"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -42,9 +42,9 @@ export function Modal({ title, onClose, children, footer, wide }: Props) {
         aria-label={title}
         className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-lg bg-surface shadow-2xl outline-none ${wide ? 'max-w-3xl' : 'max-w-xl'}`}
       >
-        <div className="flex items-center justify-between border-b border-line bg-deep px-5 py-3 text-white">
+        <div className="flex items-center justify-between border-b border-line bg-deep px-5 py-3 text-on-deep">
           <h2 className="text-lg font-extrabold">{title}</h2>
-          <button onClick={onClose} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={t('close')}>
+          <button onClick={onClose} className="grid size-9 place-items-center rounded-md hover:bg-on-deep/15" aria-label={t('close')}>
             <X size={20} aria-hidden />
           </button>
         </div>

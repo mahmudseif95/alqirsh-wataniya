@@ -6,7 +6,7 @@ export function HeaderControls({ onDark = false }: { onDark?: boolean }) {
   const { toggleLang, theme, toggleTheme } = useApp()
   const dark = theme === 'dark'
   const btn = `grid size-10 place-items-center rounded-md border transition-colors ${
-    onDark ? 'border-white/25 text-white hover:bg-white/10' : 'border-line bg-surface text-heading hover:border-heading'
+    onDark ? 'border-on-deep/25 text-on-deep hover:bg-on-deep/10' : 'border-line bg-surface text-heading hover:border-heading'
   }`
   const langLabel = 'Switch Language / تغيير اللغة'
   const themeLabel = dark ? 'Switch to light mode / الوضع الفاتح' : 'Switch to dark mode / الوضع الداكن'

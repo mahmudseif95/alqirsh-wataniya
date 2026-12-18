@@ -5,8 +5,8 @@ import { logoInner } from './brandMarkup'
 interface Props {
   /** fixed pixel size; omit to size with className (e.g. "h-14 md:h-16 w-auto") */
   size?: number
-  /** "dark" = for navy backgrounds (white fin) */
-  tone?: 'light' | 'dark'
+  /** "dark" = always for navy backgrounds (white fin); "deep" = for the themed `bg-deep` surface (navy in dark mode only) */
+  tone?: 'light' | 'dark' | 'deep'
   className?: string
 }
 
@@ -16,6 +16,7 @@ interface Props {
  */
 export function CompanyLogo({ size, tone = 'light', className }: Props) {
   const { company, lang, theme } = useApp()
+  const onNavy = tone === 'dark' || (tone === 'deep' && theme === 'dark')
   const png = useLogoPng()
   const alt = lang === 'ar' ? company.nameAr : company.nameEn
   const src = company.logo || png
@@ -23,7 +24,7 @@ export function CompanyLogo({ size, tone = 'light', className }: Props) {
   if (src) {
     // The supplied artwork is navy + gold on a transparent background: on navy surfaces
     // (dark tone, or dark theme) it sits on a white plate so it never disappears.
-    const plate = tone === 'dark' || theme === 'dark' ? ' rounded-lg bg-white p-1' : ''
+    const plate = onNavy || theme === 'dark' ? ' rounded-lg bg-white p-1' : ''
     return <img src={src} alt={alt} decoding="async" className={`${className ?? ''}${plate}`} style={{ objectFit: 'contain', ...box }} {...box} />
   }
   return (
@@ -34,7 +35,7 @@ export function CompanyLogo({ size, tone = 'light', className }: Props) {
       className={className}
       style={{ aspectRatio: '1 / 1', ...box }}
       {...box}
-      dangerouslySetInnerHTML={{ __html: logoInner(tone === 'dark' ? '#FFFFFF' : '#0B1D3A', '#C89D3C') }}
+      dangerouslySetInnerHTML={{ __html: logoInner(onNavy ? '#FFFFFF' : '#0B1D3A', '#C89D3C') }}
     />
   )
 }

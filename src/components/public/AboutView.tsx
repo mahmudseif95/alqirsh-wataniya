@@ -17,7 +17,7 @@ export function AboutView() {
         <div>
           <h1 className="text-3xl font-extrabold text-heading sm:text-4xl">{t('aboutTitle')}</h1>
           <p className="mt-4 text-[1.05rem] leading-relaxed text-ink/90">{t('aboutText')}</p>
-          <button onClick={printProfile} className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-[#d8ad4a]">
+          <button onClick={printProfile} className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-gold-hover">
             <Download size={18} aria-hidden /> {t('profileDownload')}
           </button>
           <p className="mt-2 max-w-md text-sm text-steel">{t('profileHint')}</p>

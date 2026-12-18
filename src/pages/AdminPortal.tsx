@@ -49,24 +49,24 @@ export default function AdminPortal() {
   }, [])
 
   if (!supabaseEnabled) return <SetupNeeded />
-  if (loading) return <div className="grid min-h-screen place-items-center bg-deep text-white/80" role="status">{t('loadingLabel')}</div>
+  if (loading) return <div className="grid min-h-screen place-items-center bg-deep text-on-deep/80" role="status">{t('loadingLabel')}</div>
   if (!session) return <Login />
 
   return (
     <div className="print-host min-h-screen bg-paper">
-      <header className="border-b border-line bg-deep text-white print:hidden">
+      <header className="border-b border-line bg-deep text-on-deep print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <CompanyLogo className="h-12 w-auto shrink-0" tone="dark" />
+          <CompanyLogo className="h-12 w-auto shrink-0" tone="deep" />
           <div className="min-w-0 leading-tight">
             <p className="m-0 truncate font-display font-extrabold">{t('adminTitle')}</p>
-            <p className="m-0 truncate text-xs text-white/70">{lang === 'ar' ? company.nameAr : company.nameEn}</p>
+            <p className="m-0 truncate text-xs text-on-deep/70">{lang === 'ar' ? company.nameAr : company.nameEn}</p>
           </div>
           <div className="ms-auto flex items-center gap-2 text-sm font-bold">
-            <Link to="/" className="rounded-md px-3 py-2 hover:bg-white/10">{t('viewSite')}</Link>
+            <Link to="/" className="rounded-md px-3 py-2 hover:bg-on-deep/10">{t('viewSite')}</Link>
             <HeaderControls onDark />
             <button
               onClick={() => void signOut()}
-              className="flex items-center gap-2 rounded-md bg-white/10 px-3 py-2 hover:bg-white/20"
+              className="flex items-center gap-2 rounded-md bg-on-deep/10 px-3 py-2 hover:bg-on-deep/20"
             >
               <LogOut size={16} aria-hidden /> {t('logout')}
             </button>
@@ -81,7 +81,7 @@ export default function AdminPortal() {
               aria-selected={tab === id}
               aria-controls="adm-panel"
               onClick={() => setTab(id)}
-              className={`flex shrink-0 items-center gap-2 border-b-[3px] px-4 py-3 font-display text-[15px] font-bold ${tab === id ? 'border-gold text-white' : 'border-transparent text-white/65 hover:text-white'}`}
+              className={`flex shrink-0 items-center gap-2 border-b-[3px] px-4 py-3 font-display text-[15px] font-bold ${tab === id ? 'border-gold text-on-deep' : 'border-transparent text-on-deep/65 hover:text-on-deep'}`}
             >
               <Icon size={18} aria-hidden /> {t(label)}
             </button>

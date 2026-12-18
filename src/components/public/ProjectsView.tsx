@@ -18,9 +18,9 @@ export function Cover({ p, title }: { p: Project; title: string }) {
   if (p.images[0]) return <img src={p.images[0]} alt={title} loading="lazy" className="size-full object-cover" />
   if (p.videos[0]) return <video src={p.videos[0]} muted preload="metadata" className="size-full object-cover" aria-label={title} />
   return (
-    <div className="grid size-full place-items-center bg-deep bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[size:24px_24px] p-6 text-center text-white/80">
+    <div className="grid size-full place-items-center grid-bg bg-deep p-6 text-center text-on-deep/80">
       <div>
-        <CompanyLogo size={56} tone="dark" className="mx-auto" />
+        <CompanyLogo size={56} tone="deep" className="mx-auto" />
         <p className="mt-3 text-sm">{t('noMedia')}</p>
       </div>
     </div>

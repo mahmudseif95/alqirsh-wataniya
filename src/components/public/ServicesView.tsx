@@ -56,7 +56,7 @@ export function ServicesView({ go }: { go: (id: string) => void }) {
               </li>
             ))}
           </ul>
-          <button onClick={() => go('contact')} className="mt-7 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-[#d8ad4a]">
+          <button onClick={() => go('contact')} className="mt-7 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-gold-hover">
             <MessageSquareQuote size={18} aria-hidden /> {t('svAsk')}
           </button>
         </div>

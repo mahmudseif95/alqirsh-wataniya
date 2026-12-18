@@ -42,7 +42,7 @@ export function Completion() {
             <legend className="field-label">{t('testsDone')}</legend>
             {checks.map((l, i) => (
               <label key={l} className="flex items-start gap-2 py-1 text-sm">
-                <input type="checkbox" className="mt-1 size-4 accent-[#0B1D3A]" checked={done[i]} onChange={(e) => setOff((s) => (e.target.checked ? s.filter((k) => k !== i) : [...s, i]))} />
+                <input type="checkbox" className="mt-1 size-4 accent-navy" checked={done[i]} onChange={(e) => setOff((s) => (e.target.checked ? s.filter((k) => k !== i) : [...s, i]))} />
                 {l}
               </label>
             ))}

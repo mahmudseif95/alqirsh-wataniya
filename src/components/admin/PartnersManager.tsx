@@ -102,7 +102,7 @@ export function PartnersManager() {
                 <button onClick={() => clearLogo(p.id)} className="rounded-md px-3 py-2 text-sm font-bold text-steel hover:bg-surface">{t('removeLogo')}</button>
               )}
               <label className="flex items-center gap-2 text-sm font-bold text-heading">
-                <input type="checkbox" className="size-4 accent-[#0B1D3A]" checked={p.placeholder} onChange={(e) => upd(p.id, { placeholder: e.target.checked })} />
+                <input type="checkbox" className="size-4 accent-navy" checked={p.placeholder} onChange={(e) => upd(p.id, { placeholder: e.target.checked })} />
                 {t('partnerSlot')}
               </label>
               <span className="ms-auto flex items-center gap-1">

@@ -5,7 +5,7 @@ import { A4Sheet, DocLayout, SignBlock, useDocOpts } from './DocParts'
 function Check({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) {
   return (
     <label className="flex items-center gap-3 font-bold text-heading">
-      <input type="checkbox" className="size-5 accent-[#0B1D3A]" checked={on} onChange={(e) => set(e.target.checked)} />
+      <input type="checkbox" className="size-5 accent-navy" checked={on} onChange={(e) => set(e.target.checked)} />
       {label}
     </label>
   )

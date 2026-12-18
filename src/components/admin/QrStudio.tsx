@@ -63,7 +63,7 @@ export function QrStudio() {
           href={card || undefined}
           download={`alqirsh-qr-card-${mode}.png`}
           aria-disabled={!card}
-          className={`mt-6 inline-flex items-center gap-2 rounded-md px-5 py-3 font-display text-[15px] font-extrabold ${card ? 'bg-gold text-navy hover:bg-[#d8ad4a]' : 'pointer-events-none bg-line text-steel'}`}
+          className={`mt-6 inline-flex items-center gap-2 rounded-md px-5 py-3 font-display text-[15px] font-extrabold ${card ? 'bg-gold text-navy hover:bg-gold-hover' : 'pointer-events-none bg-line text-steel'}`}
         >
           <Download size={18} aria-hidden /> {t('downloadCard')}
         </a>

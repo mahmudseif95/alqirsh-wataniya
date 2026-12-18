@@ -57,11 +57,11 @@ export function PrintStudio() {
 
         <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-4 rounded-lg border border-line bg-surface p-4">
           <label className="flex items-center gap-2 font-bold text-heading">
-            <input type="checkbox" className="size-5 accent-[#0B1D3A]" checked={stamp} onChange={(e) => setStamp(e.target.checked)} />
+            <input type="checkbox" className="size-5 accent-navy" checked={stamp} onChange={(e) => setStamp(e.target.checked)} />
             {t('showStamp')}
           </label>
           <label className="flex items-center gap-2 font-bold text-heading">
-            <input type="checkbox" className="size-5 accent-[#0B1D3A]" checked={sign} onChange={(e) => setSign(e.target.checked)} />
+            <input type="checkbox" className="size-5 accent-navy" checked={sign} onChange={(e) => setSign(e.target.checked)} />
             {t('showSign')}
           </label>
           <label className="min-w-40 flex-1">
@@ -76,7 +76,7 @@ export function PrintStudio() {
             <Upload size={16} aria-hidden /> {sigImg ? t('changeSig') : t('uploadSig')}
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => { onSig(e.target.files?.[0]); e.target.value = '' }} />
           </label>
-          <button onClick={() => window.print()} className="ms-auto inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 font-display text-[15px] font-extrabold text-navy hover:bg-[#d8ad4a]">
+          <button onClick={() => window.print()} className="ms-auto inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 font-display text-[15px] font-extrabold text-navy hover:bg-gold-hover">
             <Printer size={18} aria-hidden /> {t('printSave')}
           </button>
         </div>

@@ -205,7 +205,7 @@ function SettingsForm() {
           </div>
         </div>
         <label className="flex items-center gap-2 font-bold text-heading">
-          <input type="checkbox" className="size-5 accent-[#0B1D3A]" checked={d.stampOn} onChange={(e) => setD((s) => ({ ...s, stampOn: e.target.checked }))} />
+          <input type="checkbox" className="size-5 accent-navy" checked={d.stampOn} onChange={(e) => setD((s) => ({ ...s, stampOn: e.target.checked }))} />
           {t('stampDefault')}
         </label>
       </section>

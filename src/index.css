@@ -3,18 +3,23 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* ---------- LIGHT palette (default): architectural off-white, white cards, deep navy text ---------- */
+  --color-paper: #f4f6f9; /* page background */
   --color-surface: #ffffff; /* cards, inputs, header */
-  --color-heading: #0b1d3a; /* headings and outlines */
-  --color-deep: #0b1d3a; /* hero, footer, headers: navy in both themes */
+  --color-heading: #0b192c; /* headings and outlines */
+  --color-ink: #12233c; /* body text */
+  --color-steel: #4f5f7a; /* secondary text */
+  --color-line: #d5dbe5; /* cool-gray borders */
+  --color-deep: #e8edf4; /* hero, footer, admin header, login: light slate in light mode, navy in dark mode */
+  --color-on-deep: #0b192c; /* text and lines drawn on top of --color-deep */
+  --color-deep-panel: #ffffff; /* card sitting on --color-deep */
+  --color-scrim: #0b192c; /* modal backdrop (dark in both themes) */
   --color-sheet: #dde3ec; /* backdrop behind A4 previews */
   --color-navy: #0b1d3a;
   --color-navy-2: #14305c;
-  --color-gold: #c89d3c;
-  --color-gold-ink: #8a6618; /* gold dark enough for text on light backgrounds */
-  --color-paper: #f3f5f8;
-  --color-ink: #13233f;
-  --color-steel: #566580;
-  --color-line: #d6dce6;
+  --color-gold: #b8862b; /* richer/darker than the dark-mode gold so it holds contrast on white */
+  --color-gold-hover: #a27522;
+  --color-gold-ink: #85600f; /* gold dark enough for text on light backgrounds */
   --font-display: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Tajawal', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-latin: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
@@ -28,6 +33,11 @@ html.dark {
   --color-ink: #e3eaf5;
   --color-steel: #9db0cb;
   --color-line: #21385c;
+  --color-deep: #0b1d3a;
+  --color-on-deep: #ffffff;
+  --color-deep-panel: rgb(255 255 255 / 0.04);
+  --color-gold: #c89d3c;
+  --color-gold-hover: #d8ad4a;
   --color-gold-ink: #dbb45e;
   --color-navy: #1f4378; /* interactive navy (buttons, active tabs) needs to read against dark surfaces */
   --color-navy-2: #2b5698;
@@ -75,6 +85,14 @@ h1, h2, h3, h4, .font-display {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* subtle blueprint grid used behind slate/navy placeholders */
+.grid-bg {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-on-deep) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-on-deep) 6%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 /* ---------- hero drawing ---------- */
 .draw-line {
   stroke-dasharray: 1400;
@@ -82,6 +100,60 @@ h1, h2, h3, h4, .font-display {
   animation: draw 2.6s cubic-bezier(.3,.7,.2,1) 0.2s forwards;
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* theme variables for the pole section drawing: every colour follows the active theme */
+.pole-svg {
+  --pd-line: color-mix(in srgb, var(--color-on-deep) 88%, transparent);
+  --pd-grid: color-mix(in srgb, var(--color-on-deep) 7%, transparent);
+  --pd-hatch: color-mix(in srgb, var(--color-on-deep) 40%, transparent);
+  --pd-faint: color-mix(in srgb, var(--color-on-deep) 5%, transparent);
+  --pd-dim: var(--color-gold-ink);
+  --pd-accent: var(--color-gold);
+  --pd-beam-op: 0.5;
+  --pd-glow-op: 0.75;
+  color: var(--pd-line);
+}
+html.dark .pole-svg { --pd-beam-op: 0.38; --pd-glow-op: 0.85; }
+
+/* ---- living animations (continuous; only opacity / transform / dashoffset are animated) ---- */
+/* light beam: steady glow, then two brief power dips, then steady again */
+.pd-beam { animation: pd-flicker 9s ease-in-out infinite; }
+@keyframes pd-flicker {
+  0%, 62%   { opacity: 1; }
+  63.5%     { opacity: 0.5; }
+  65%       { opacity: 0.98; }
+  67%       { opacity: 0.32; }
+  69%       { opacity: 0.9; }
+  71%, 100% { opacity: 1; }
+}
+/* lamp head glow: slow soft breathing */
+.pd-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pd-breathe 4.8s ease-in-out infinite;
+}
+@keyframes pd-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50%      { opacity: 1; transform: scale(1.12); }
+}
+/* dashed cable / dimension lines: dashes travel along the line (offset = 2 dash periods, so the loop is seamless) */
+.pd-flow { animation: pd-flow 2.4s linear infinite; }
+.pd-flow-slow { animation-duration: 4s; }
+@keyframes pd-flow { to { stroke-dashoffset: calc(var(--pd-dash, 16px) * -2); } }
+/* foundation hatching drifts exactly one hatch period (perpendicular to the lines); a soft scan band sweeps down */
+.pd-hatch-shift { animation: pd-hatch-shift 5s linear infinite; }
+@keyframes pd-hatch-shift { to { transform: translate(6.364px, 6.364px); } }
+.pd-scan { animation: pd-scan 4.5s ease-in-out infinite; }
+@keyframes pd-scan {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(calc(var(--pd-travel, 100px) + var(--pd-band, 40px))); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-beam, .pd-glow, .pd-flow, .pd-hatch-shift, .pd-scan { animation: none !important; }
+  .pd-scan { opacity: 0; }
+}
 
 /* ---------- form controls ---------- */
 .field {

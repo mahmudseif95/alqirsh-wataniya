@@ -20,36 +20,36 @@ export function HomeView({ go }: { go: (id: string) => void }) {
   const btn = 'inline-flex items-center gap-2 rounded-md px-5 py-3 font-display text-[15px]'
   return (
     <>
-      <section className="bg-deep text-white">
+      <section className="bg-deep text-on-deep">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-16">
           <div>
-            <p className="font-display text-base font-bold text-gold">{lang === 'ar' ? company.nameAr : company.nameEn}</p>
+            <p className="font-display text-base font-bold text-gold-ink">{lang === 'ar' ? company.nameAr : company.nameEn}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-[1.25] sm:text-5xl lg:text-[3.4rem]">{t('heroTitle')}</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80">{t('heroSub')}</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-deep/80">{t('heroSub')}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <button onClick={() => go('projects')} className={`${btn} bg-gold font-extrabold text-navy hover:bg-[#d8ad4a]`}>
+              <button onClick={() => go('projects')} className={`${btn} bg-gold font-extrabold text-navy hover:bg-gold-hover`}>
                 <FolderOpen size={18} aria-hidden /> {t('ctaProjects')}
               </button>
-              <button onClick={() => go('services')} className={`${btn} border border-white/40 font-bold hover:border-white hover:bg-white/10`}>
+              <button onClick={() => go('services')} className={`${btn} border border-on-deep/40 font-bold hover:border-on-deep hover:bg-on-deep/10`}>
                 <Wrench size={18} aria-hidden /> {t('ctaServices')}
               </button>
-              <button onClick={() => go('contact')} className={`${btn} font-bold text-white/90 underline decoration-gold decoration-2 underline-offset-8 hover:text-white`}>
+              <button onClick={() => go('contact')} className={`${btn} font-bold text-on-deep/90 underline decoration-gold decoration-2 underline-offset-8 hover:text-on-deep`}>
                 <MessageSquareQuote size={18} aria-hidden /> {t('ctaQuote')}
               </button>
-              <button onClick={printProfile} className={`${btn} font-bold text-white/90 underline decoration-gold decoration-2 underline-offset-8 hover:text-white`}>
+              <button onClick={printProfile} className={`${btn} font-bold text-on-deep/90 underline decoration-gold decoration-2 underline-offset-8 hover:text-on-deep`}>
                 <Download size={18} aria-hidden /> {t('profileDownloadShort')}
               </button>
             </div>
-            <ul className="m-0 mt-10 flex list-none flex-wrap gap-x-6 gap-y-3 border-t border-white/15 p-0 pt-6 text-sm font-bold text-white/90">
+            <ul className="m-0 mt-10 flex list-none flex-wrap gap-x-6 gap-y-3 border-t border-on-deep/15 p-0 pt-6 text-sm font-bold text-on-deep/90">
               {badges.map((b) => (
                 <li key={b} className="flex items-center gap-2">
-                  <BadgeCheck size={18} className="text-gold" aria-hidden /> {b}
+                  <BadgeCheck size={18} className="text-gold-ink" aria-hidden /> {b}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="grid gap-4 rounded-lg border border-white/15 bg-white/[.04] p-3 sm:p-5">
-            <BrandEmblem dark />
+          <div className="grid gap-4 rounded-lg border border-on-deep/15 bg-deep-panel p-3 shadow-sm sm:p-5">
+            <BrandEmblem deep />
             <PoleDrawing />
           </div>
         </div>

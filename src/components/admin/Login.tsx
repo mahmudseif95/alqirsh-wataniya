@@ -61,7 +61,7 @@ export function Login() {
           />
         </div>
         {err && <p id="adm-err" role="alert" className="mt-2 font-bold text-red-700 dark:text-red-300">{err}</p>}
-        <button type="submit" disabled={busy || !email || !password} className="mt-5 w-full rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-[#d8ad4a] disabled:opacity-60">
+        <button type="submit" disabled={busy || !email || !password} className="mt-5 w-full rounded-md bg-gold px-5 py-3 font-display text-[15px] font-extrabold text-navy hover:bg-gold-hover disabled:opacity-60">
           {busy ? t('signingIn') : t('enter')}
         </button>
         <div className="mt-5 flex justify-between text-sm font-bold">
