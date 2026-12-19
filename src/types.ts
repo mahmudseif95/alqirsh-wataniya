@@ -94,6 +94,8 @@ export interface Project {
   details: Localized
   images: string[]
   videos: string[]
+  /** photos are stock or reused images, not confirmed to be from this job: shown with an "illustrative" badge */
+  illustrative?: boolean
   /** stored in Supabase and editable from /admin (static seed projects are not) */
   managed?: boolean
   featured?: boolean

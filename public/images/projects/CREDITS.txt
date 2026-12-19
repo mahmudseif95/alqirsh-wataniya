@@ -1,0 +1,15 @@
+Stock photos (free to use under the Pexels License, no attribution required). Illustrative only: not photos of our own works.
+
+street-lights-dusk.jpg  <- https://www.pexels.com/photo/8630122/
+boundary-block-wall.jpg  <- https://www.pexels.com/photo/39936062/
+wall-construction-worker.jpg  <- https://www.pexels.com/photo/32751450/
+cladding-metal-facade.jpg  <- https://www.pexels.com/photo/7078885/
+modern-building-facade.jpg  <- https://www.pexels.com/photo/9901861/
+park-palm-walkway.jpg  <- https://www.pexels.com/photo/17282415/
+park-palm-grove.jpg  <- https://www.pexels.com/photo/31039042/
+sports-court-blue-aerial.jpg  <- https://www.pexels.com/photo/31174804/
+tartan-running-track.jpg  <- https://www.pexels.com/photo/18502968/
+golf-turf-green.jpg  <- https://www.pexels.com/photo/34673793/
+electrical-substation-work.jpg  <- https://www.pexels.com/photo/11477908/
+
+All other files in this folder are AlQirsh AlWataniya site photos.

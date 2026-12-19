@@ -51,6 +51,20 @@ function media(...prefixes: string[]) {
   return { images: mine.filter((u) => IMG.test(u)), videos: mine.filter((u) => VID.test(u)) }
 }
 
+/**
+ * Real uploads in public/projects/ (matched by prefix) come first; the curated photos below them are the fallback.
+ * `illustrative` marks projects whose photos are not confirmed to be from that job (stock or reused images):
+ * the badge disappears as soon as real files with the project's prefix are added.
+ */
+function withMedia(prefixes: string[], fallback: string[], illustrative: boolean) {
+  const real = media(...prefixes)
+  return {
+    images: [...real.images, ...photo(...fallback)],
+    videos: real.videos,
+    illustrative: illustrative && real.images.length === 0,
+  }
+}
+
 /** Curated site photos in public/images/projects/ (served as /images/projects/<name>.jpg). */
 const photo = (...names: string[]) => names.map((n) => `/images/projects/${n}.jpg`)
 
@@ -186,7 +200,7 @@ export const projects: Project[] = [
       en: 'Supply and installation of 30 galvanized polygonal 8 m lighting poles with 150 W luminaires, 50×50×100 cm reinforced concrete bases, earth rods, fuse boxes and 4×25 mm armoured cables, plus on-site installation of 5 additional poles.',
     },
     featured: true,
-    ...media('project', 'video'),
+    ...withMedia(['project', 'video'], ['street-lights-dusk', 'lighting-pole-cables'], true),
   },
   {
     id: 'obeikan-foundations',
@@ -202,7 +216,7 @@ export const projects: Project[] = [
       ar: 'حفر وتنفيذ قواعد خرسانية مسلحة لأعمدة الإنارة 6 و8 أمتار ضمن أعمال الطرق والبنية التحتية.',
       en: 'Excavation and reinforced concrete foundations for 6 m and 8 m lighting poles within road and infrastructure works.',
     },
-    ...media('foundation'),
+    ...withMedia(['foundation'], ['foundation-rebar-cage', 'workers-rebar-assembly'], false),
   },
   {
     id: 'obeikan-boundary-wall',
@@ -218,7 +232,7 @@ export const projects: Project[] = [
       ar: 'تنفيذ سور حدودي بطول 3000 متر وأعمال الكلادينج.',
       en: 'Construction of a 3000 m boundary wall and cladding works.',
     },
-    ...media('wall', 'cladding'),
+    ...withMedia(['wall', 'cladding'], ['boundary-block-wall', 'wall-construction-worker', 'cladding-metal-facade'], true),
   },
   {
     id: 'labab-roundabout',
@@ -234,7 +248,7 @@ export const projects: Project[] = [
       ar: 'أعمال الأسفلت والبردورات الخرسانية والإنترلوك والسلامة المرورية والإنارة لدوار لباب في حريملاء.',
       en: 'Asphalt, concrete curbstones, interlock, traffic safety and lighting works for Labab Roundabout in Huraymila.',
     },
-    ...media('labab'),
+    ...withMedia(['labab'], ['asphalt-paver-vogele', 'red-curbstones-roadway', 'traffic-barriers-alqirsh'], false),
   },
   {
     id: 'saqrah-park',
@@ -250,7 +264,7 @@ export const projects: Project[] = [
       ar: 'تأهيل حديقة صقرة في البجادية، وتشمل تركيب أعمدة الإنارة الزخرفية والأرضيات الرياضية.',
       en: 'Rehabilitation of Saqrah Park in Al-Bijadiyah, including decorative lighting poles and sports flooring.',
     },
-    ...media('saqrah'),
+    ...withMedia(['saqrah'], ['park-palm-walkway', 'park-palm-grove'], true),
   },
   {
     id: 'saqrah-sports-flooring',
@@ -266,7 +280,7 @@ export const projects: Project[] = [
       ar: 'تنفيذ أرضيات رياضية أكريليك بسماكة 10 مم مقاومة للعوامل الجوية ضمن مشروع تأهيل حديقة صقرة.',
       en: '10 mm weather-resistant acrylic sports flooring as part of the Saqrah Park rehabilitation project.',
     },
-    ...media('sports'),
+    ...withMedia(['sports'], ['sports-court-blue-aerial', 'tartan-running-track', 'golf-turf-green'], true),
   },
   {
     id: 'himiras-electrical',
@@ -282,7 +296,7 @@ export const projects: Project[] = [
       ar: 'تنفيذ أعمال كهربائية وأعمال بنية تحتية.',
       en: 'Electrical and infrastructure works.',
     },
-    ...media('himiras'),
+    ...withMedia(['himiras'], ['electrical-substation-work'], true),
   },
   {
     id: 'riyadh-paving-lighting',
@@ -298,7 +312,7 @@ export const projects: Project[] = [
       ar: 'تنفيذ أعمال البردورات والإنترلوك وتمديد شبكات الإنارة الحديثة.',
       en: 'Kerbstones and interlock paving works, and laying of modern street-lighting networks.',
     },
-    ...media('paving'),
+    ...withMedia(['paving'], ['curved-curbstone-install', 'asphalt-rollers-sakai'], false),
   },
   {
     id: 'riyadh-commercial-exterior',
@@ -314,6 +328,6 @@ export const projects: Project[] = [
       ar: 'تنفيذ الساحات الخارجية والإنارة المعمارية.',
       en: 'Exterior courtyards and architectural lighting.',
     },
-    ...media('building'),
+    ...withMedia(['building'], ['modern-building-facade', 'cladding-metal-facade'], true),
   },
 ]

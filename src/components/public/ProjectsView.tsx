@@ -82,6 +82,7 @@ export function ProjectsView() {
                 <button onClick={() => setOpen(p)} className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-line bg-surface text-start transition-shadow hover:shadow-lg" aria-label={`${t('viewDetails')}: ${title}`}>
                   <span className="relative block aspect-[16/10] w-full overflow-hidden">
                     <Cover p={p} title={title} />
+                    {p.illustrative && <span className="absolute start-2 top-2 rounded bg-navy/85 px-2 py-1 text-xs font-bold text-white">{t('illustrative')}</span>}
                     {(p.images.length > 0 || p.videos.length > 0) && (
                       <span className="absolute bottom-2 end-2 flex gap-2 rounded bg-navy/85 px-2 py-1 font-latin text-xs font-bold text-white">
                         {p.images.length > 0 && <span className="flex items-center gap-1"><ImageIcon size={14} aria-hidden />{p.images.length}</span>}
@@ -141,6 +142,7 @@ function ProjectDetail({ p, onClose }: { p: Project; onClose: () => void }) {
           {p.images.length > 0 && (
             <>
               <h3 className="mt-6 text-base font-extrabold text-gold-ink">{t('photos')}</h3>
+              {p.illustrative && <p className="m-0 mt-1 text-sm text-steel">{t('illustrativeNote')}</p>}
               <ul className="m-0 mt-2 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3">
                 {p.images.map((src, i) => (
                   <li key={src}>
