@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useApp } from '../context/AppContext'
 import { categories } from '../data/projects'
-import { effectiveSiteUrl } from '../lib/format'
+import { services } from '../data/services'
+import { contactEmails, contactPhones, effectiveSiteUrl, nationalAddress } from '../lib/format'
 import { qrDataUrl } from '../lib/qr'
 import { CompanyLogo } from './CompanyLogo'
 import { Iso } from './Iso'
@@ -48,22 +49,16 @@ export function CompanyProfile() {
       ],
     },
   ]
-  const services = [
-    ['sv1t', 'sv1'],
-    ['sv2t', 'sv2'],
-    ['sv3t', 'sv3'],
-    ['sv4t', 'sv4'],
-  ] as const
-  const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 3)
+  const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 2)
   const named = partners.filter((p) => !p.placeholder)
-  const addr = ar
-    ? `${c.buildingNo} ${c.streetAr}، ${c.districtAr}، ${c.cityAr} ${c.postal}`
-    : `${c.buildingNo} ${c.streetEn}, ${c.districtEn}, ${c.cityEn} ${c.postal}`
+  const addr = nationalAddress(c, lang)
+  const phones = contactPhones(c)
+  const emails = contactEmails(c)
 
   const bar = (
     <div style={{ position: 'absolute', insetInline: 0, bottom: 0, background: navy, color: '#fff', padding: '4mm 14mm', fontSize: '9pt', display: 'flex', justifyContent: 'space-between', gap: '6mm', borderTop: `1.5mm solid ${gold}` }}>
       <span><bdi>{ar ? c.nameAr : c.nameEn}</bdi></span>
-      <span className="ltr-num">{c.email}{c.phone ? `  |  ${c.phone}` : ''}</span>
+      <span className="ltr-num">{[...emails.slice(0, 1), ...phones.map((p) => p.phone)].join('  |  ')}</span>
     </div>
   )
 
@@ -115,7 +110,7 @@ export function CompanyProfile() {
               ))}
             </div>
             <p style={{ margin: '4mm 0 0', fontSize: '9.5pt' }}>
-              <b>{t('credEntity')}:</b> {ar ? c.entityAr : c.entityEn} &nbsp;|&nbsp; <b>{t('credFiling')}:</b> {c.vatFiling[lang]} &nbsp;|&nbsp; <b>{t('credEmail')}:</b> <bdi className="ltr-num">{c.email}</bdi>
+              <b>{t('credEntity')}:</b> {ar ? c.entityAr : c.entityEn} &nbsp;|&nbsp; <b>{t('credFiling')}:</b> {c.vatFiling[lang]} &nbsp;|&nbsp; <b>{t('credEmail')}:</b> <bdi className="ltr-num">{emails.join(' | ')}</bdi>
             </p>
           </div>
         </div>
@@ -132,10 +127,10 @@ export function CompanyProfile() {
         <div style={{ padding: '7mm 14mm 0' }}>
           <H>{t('servicesTitle')}</H>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4mm 7mm' }}>
-            {services.map(([title, body]) => (
-              <div key={title} style={{ breakInside: 'avoid' }}>
-                <div style={{ fontWeight: 800, color: navy, fontSize: '10.5pt' }}>{t(title)}</div>
-                <div style={{ fontSize: '9pt', lineHeight: 1.55, color: '#2a3a55' }}><Iso>{t(body)}</Iso></div>
+            {services.map((sv) => (
+              <div key={sv.id} style={{ breakInside: 'avoid' }}>
+                <div style={{ fontWeight: 800, color: navy, fontSize: '10pt' }}>{L(categories.find((x) => x.id === sv.id)!.label)}</div>
+                <div style={{ fontSize: '8.4pt', lineHeight: 1.45, color: '#2a3a55' }}><Iso>{sv.scope.map((b) => L(b)).join(ar ? '، ' : ', ')}</Iso></div>
               </div>
             ))}
           </div>
@@ -148,7 +143,7 @@ export function CompanyProfile() {
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 800, color: navy, fontSize: '9.8pt', lineHeight: 1.4 }}><Iso>{L(p.title)}</Iso></div>
                   <div style={{ fontSize: '8.2pt', color: '#8a6618', fontWeight: 700 }}>
-                    {L(categories.find((x) => x.id === p.category)!.label)} - {L(p.city)}
+                    {L(categories.find((x) => x.id === p.category)!.short)}{L(p.city) ? ` - ${L(p.city)}` : ''}
                   </div>
                   <div style={{ fontSize: '8.6pt', lineHeight: 1.5, color: '#2a3a55' }}><Iso>{L(p.details)}</Iso></div>
                 </div>
@@ -170,10 +165,11 @@ export function CompanyProfile() {
           <div style={{ marginTop: '7mm', display: 'flex', alignItems: 'center', gap: '8mm', background: '#f3f5f8', border: '0.8pt solid #cfd6e2', borderInlineStart: `2mm solid ${gold}`, padding: '5mm', breakInside: 'avoid' }}>
             <div style={{ flex: 1, fontSize: '9.5pt', lineHeight: 1.8 }}>
               <div style={{ fontWeight: 800, color: navy, fontSize: '12pt', marginBottom: '1mm' }}>{t('contactDetails')}</div>
-              <div><b>{t('labelAddress')}:</b> <bdi>{addr}</bdi> (<bdi className="ltr-num">{c.shortAddress}</bdi>)</div>
-              {c.phone && <div><b>{t('labelPhone')}:</b> <bdi className="ltr-num">{c.phone}</bdi></div>}
-              {c.whatsapp && <div><b>{t('labelWhatsapp')}:</b> <bdi className="ltr-num">+{c.whatsapp}</bdi></div>}
-              <div><b>{t('labelEmail')}:</b> <bdi className="ltr-num">{c.email}</bdi></div>
+              <div><b>{t('labelAddress')}:</b> <bdi>{addr}</bdi></div>
+              {phones.map((p) => (
+                <div key={p.phone}><b>{t('labelPhone')}:</b> <bdi className="ltr-num">{p.phone}</bdi> <span style={{ color: '#566580' }}>({ar ? p.nameAr : p.nameEn})</span></div>
+              ))}
+              <div><b>{t('labelEmail')}:</b> <bdi className="ltr-num">{emails.join(' | ')}</bdi></div>
               <div><b>{ar ? 'الموقع' : 'Web'}:</b> <bdi className="ltr-num">{site}</bdi></div>
             </div>
             <div style={{ textAlign: 'center' }}>

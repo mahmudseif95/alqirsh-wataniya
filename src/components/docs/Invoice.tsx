@@ -6,6 +6,7 @@ import { qrDataUrl } from '../../lib/qr'
 import { zatcaBase64 } from '../../lib/zatca'
 import type { LineItem } from '../../types'
 import { A4Sheet, AreaIn, Bi, DocLayout, MetaGrid, SignBlock, TextIn, fmtDate } from './DocParts'
+import { BankAccounts } from './BoqParts'
 import { ItemsEditor } from './ItemsEditor'
 
 const nowLocal = () => {
@@ -18,7 +19,7 @@ export function Invoice() {
   const { t, company: c } = useApp()
   const [no, setNo] = useState('INV-2026-001')
   const [stamp, setStamp] = useState(nowLocal)
-  const [buyer, setBuyer] = useState('شركة العبيكان')
+  const [buyer, setBuyer] = useState('شركة العبيكان للاستثمار العقاري')
   const [buyerVat, setBuyerVat] = useState('')
   const [buyerAddr, setBuyerAddr] = useState('الرياض، المملكة العربية السعودية')
   const [items, setItems] = useState<LineItem[]>(() => [
@@ -123,6 +124,7 @@ export function Invoice() {
             <span className="num">{sar(tt.total)}</span>
           </div>
         </div>
+        <BankAccounts />
         {notes && <p className="keep" style={{ marginTop: '10pt', fontSize: '9.6pt' }}><b>ملاحظات / Notes:</b> {notes}</p>}
         <div className="flex-1" />
         <SignBlock />

@@ -1,5 +1,7 @@
 import { BadgeCheck, Download, FolderOpen, MessageSquareQuote, Wrench } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { categories } from '../../data/projects'
+import { services } from '../../data/services'
 import { printProfile } from '../../lib/printProfile'
 import type { DictKey } from '../../data/i18n'
 import { BrandEmblem } from '../BrandEmblem'
@@ -15,7 +17,7 @@ const highlights: [DictKey, DictKey][] = [
 ]
 
 export function HomeView({ go }: { go: (id: string) => void }) {
-  const { t, lang, company } = useApp()
+  const { t, L, lang, company } = useApp()
   const badges = [t('badgeCr'), t('badgeVat'), t('badgeAddress')]
   const btn = 'inline-flex items-center gap-2 rounded-md px-5 py-3 font-display text-[15px]'
   return (
@@ -61,6 +63,24 @@ export function HomeView({ go }: { go: (id: string) => void }) {
             <li key={h} className="px-6 py-7">
               <p className="font-display text-xl font-extrabold text-heading"><Iso>{t(h)}</Iso></p>
               <p className="mt-1 text-[15px] text-steel">{t(b)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6" aria-labelledby="scopes-h">
+        <h2 id="scopes-h" className="text-2xl font-extrabold text-heading sm:text-3xl">{t('introTitle')}</h2>
+        <p className="mt-1 max-w-3xl text-steel">{t('introText')}</p>
+        <ul className="m-0 mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map(({ id, icon: Icon, body }) => (
+            <li key={id}>
+              <button onClick={() => go('services')} className="group flex h-full w-full items-start gap-4 rounded-lg border border-line border-s-4 border-s-gold bg-surface p-5 text-start transition-shadow hover:shadow-lg">
+                <span className="grid size-12 shrink-0 place-items-center rounded-md bg-navy text-gold"><Icon size={24} aria-hidden /></span>
+                <span className="min-w-0">
+                  <span className="block font-display text-[17px] font-extrabold leading-snug text-heading">{L(categories.find((c) => c.id === id)!.label)}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-steel"><Iso>{L(body)}</Iso></span>
+                </span>
+              </button>
             </li>
           ))}
         </ul>

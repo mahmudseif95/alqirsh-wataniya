@@ -15,7 +15,7 @@ create table if not exists public.projects (
   district_ar     text not null default '',
   district_en     text not null default '',
   category        text not null default 'lighting'
-                  check (category in ('lighting', 'cables', 'civil', 'maintenance')),
+                  check (category in ('roads', 'lighting', 'excavation', 'sports', 'parks', 'general', 'cables', 'civil', 'maintenance')),
   description_ar  text not null default '',
   description_en  text not null default '',
   completion_date date,
@@ -25,6 +25,10 @@ create table if not exists public.projects (
   sort_order      int not null default 0,
   created_at      timestamptz not null default now()
 );
+-- Existing databases: widen the category check to the six scopes (the old ids stay valid and are mapped in the app).
+alter table public.projects drop constraint if exists projects_category_check;
+alter table public.projects add constraint projects_category_check
+  check (category in ('roads', 'lighting', 'excavation', 'sports', 'parks', 'general', 'cables', 'civil', 'maintenance'));
 create index if not exists projects_order_idx on public.projects (sort_order, created_at desc);
 
 create table if not exists public.partners (

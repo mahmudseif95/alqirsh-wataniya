@@ -22,6 +22,11 @@ React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`). Static SPA
 - **Settings defaults:** phone/WhatsApp (Saudi `05xxxxxxxx`, normalised to `9665xxxxxxxx`), site URL override (empty = `window.location.origin`), quotation terms and completion checklist live in `Company` (`src/data/company.ts`) and seed new documents.
 - Projects, partners, logo and settings created in `/admin` are saved to Supabase and visible to every visitor. `public/projects/` + `src/data/projects.ts` remain as static seed projects; company defaults in `src/data/company.ts`.
 
+## Scopes & categories
+- Six `CategoryId`s (`roads`, `lighting`, `excavation`, `sports`, `parks`, `general`) in `data/projects.ts` (`categories`, with full + short labels); service copy in `data/services.ts`. Legacy DB ids (`cables`, `civil`, `maintenance`) are mapped in `lib/cloud.ts`; re-run `supabase/schema.sql` to widen the category check.
+- Curated site photos: `public/images/projects/*.jpg`, referenced as `/images/projects/<name>.jpg` in `data/projects.ts` (`photo()`). Raw dumps (`site-photos/`) are git-ignored.
+- Print Studio tabs: quotation/BOQ, contract, invoice, letterhead, completion. Shared BOQ/totals/milestones/bank blocks in `components/docs/BoqParts.tsx`.
+
 ## Brand
 - Deep Navy `#0B1D3A`, Warm Gold `#C89D3C`. Cool paper grey `#F3F5F8` for page background.
 - Fonts: Cairo (Arabic headings), Tajawal (Arabic body), Plus Jakarta Sans (English). Loaded in `index.html`.
@@ -47,10 +52,12 @@ React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`). Static SPA
 - `vercel.json` rewrites make `/admin` work on refresh. Real media: `public/projects/` (see README there); logo: `public/assets/logo.png`.
 
 ## Verified company credentials
-- Name: شركة القرش الوطنية للمقاولات العامة — ALQIRSH AL WATANIYA CO.
+- Name: شركة القرش الوطنية للمقاولات العامة — AlQirsh AlWataniya General Contracting Co.
 - Entity: LLC (Single Person) / شركة ذات مسؤولية محدودة (شخص واحد)
 - Unified National No. / CR: `7050356141` (issued 17/06/2025, active)
 - VAT: `313064939600003` · TIN `3130649396` · certificate `100251144286871` · effective 2025/08/01 · quarterly filing
 - National address: short `RFJD7537`, proof no. `1072964407`, building `7537`, secondary `2662`, Wadi Al Ghil St, Al Qadisiyah, Riyadh 13261
-- Email: ALQIRSHNATIONAL@GMAIL.COM
+- Email: ALQIRSHNATIONAL@GMAIL.COM | GM@alqirsh.com.sa
+- Phones: 0530571910 (Mr. Ahmad Saif) | 0546995522 (Mr. Mohammad Abdelmajid Samri)
+- Banks (beneficiary شركة القرش الوطنية): SNB `SA49100000-74900000494504` · Riyad Bank `SA152000000-2996992869940` · AlRajhi `SA898000020-4608019435761` (`Company.banks`, printed by `docs/BoqParts.tsx` `BankAccounts`)
 - Footer credit: `شركة القرش الوطنية للمقاولات العامة © 2026 | Powered by Zolfa Tech Est.`

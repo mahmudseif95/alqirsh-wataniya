@@ -2,6 +2,7 @@ import { Download, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { categories } from '../../data/projects'
+import { contactEmails, contactPhones, nationalAddress } from '../../lib/format'
 import { buildVCard, renderQrCard } from '../../lib/qr'
 
 export function ContactView() {
@@ -9,7 +10,7 @@ export function ContactView() {
   const [name, setName] = useState('')
   const [org, setOrg] = useState('')
   const [phone, setPhone] = useState('')
-  const [type, setType] = useState('lighting')
+  const [type, setType] = useState('roads')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const [card, setCard] = useState('')
@@ -53,14 +54,14 @@ export function ContactView() {
     }
   }, [c, lang])
 
-  const addr = lang === 'ar'
-    ? `${c.buildingNo} ${c.streetAr}، ${c.districtAr}، ${c.cityAr} ${c.postal}`
-    : `${c.buildingNo} ${c.streetEn}, ${c.districtEn}, ${c.cityEn} ${c.postal}`
+  const phones = contactPhones(c)
   const rows: { icon: typeof Phone; label: string; value: string; href?: string }[] = [
-    { icon: Phone, label: t('labelPhone'), value: c.phone, href: c.phone ? `tel:${c.phone.replace(/\s/g, '')}` : undefined },
+    ...(phones.length > 0
+      ? phones.map((p) => ({ icon: Phone, label: `${t('labelPhone')} - ${lang === 'ar' ? p.nameAr : p.nameEn}`, value: p.phone, href: `tel:${p.phone.replace(/\s/g, '')}` }))
+      : [{ icon: Phone, label: t('labelPhone'), value: '' }]),
     { icon: MessageCircle, label: t('labelWhatsapp'), value: c.whatsapp ? `+${c.whatsapp}` : '', href: c.whatsapp ? `https://wa.me/${c.whatsapp}` : undefined },
-    { icon: Mail, label: t('labelEmail'), value: c.email, href: `mailto:${c.email}` },
-    { icon: MapPin, label: t('labelAddress'), value: `${addr} (${c.shortAddress})` },
+    ...contactEmails(c).map((e) => ({ icon: Mail, label: t('labelEmail'), value: e, href: `mailto:${e}` })),
+    { icon: MapPin, label: t('labelAddress'), value: nationalAddress(c, lang) },
   ]
 
   return (
@@ -111,7 +112,7 @@ export function ContactView() {
             <h2 className="text-xl font-extrabold text-heading">{t('contactDetails')}</h2>
             <ul className="m-0 mt-3 list-none divide-y divide-line border-y border-line p-0">
               {rows.map(({ icon: Icon, label, value, href }) => (
-                <li key={label} className="flex gap-3 py-3">
+                <li key={label + value} className="flex gap-3 py-3">
                   <Icon size={20} className="mt-1 shrink-0 text-gold-ink" aria-hidden />
                   <div className="min-w-0 [overflow-wrap:anywhere]">
                     <p className="m-0 text-sm text-steel">{label}</p>

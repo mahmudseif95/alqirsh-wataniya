@@ -5,6 +5,13 @@ export interface Localized {
   en: string
 }
 
+export interface BankAccount {
+  id: string
+  nameAr: string
+  nameEn: string
+  iban: string
+}
+
 export interface Company {
   nameAr: string
   nameEn: string
@@ -33,11 +40,22 @@ export interface Company {
   countryAr: string
   countryEn: string
   email: string
+  /** second (general manager) email */
+  email2: string
   phone: string
+  phoneNameAr: string
+  phoneNameEn: string
+  phone2: string
+  phone2NameAr: string
+  phone2NameEn: string
   /** WhatsApp number in international format, digits only (e.g. 9665XXXXXXXX) */
   whatsapp: string
-  /** optional; printed on documents only when filled */
+  /** optional single IBAN; printed on documents only when no bank accounts are listed */
   iban: string
+  /** official bank accounts printed on quotations, contracts, invoices and letterheads */
+  banks: BankAccount[]
+  beneficiaryAr: string
+  beneficiaryEn: string
   /** override for the QR code link; empty = use window.location.origin */
   siteUrl: string
   logo: string
@@ -47,6 +65,9 @@ export interface Company {
   quotePayment: string
   quoteExecution: string
   quoteExtra: string
+  /** payment milestones, one per line: "30|label" (percent of the contract value, then the text) */
+  quoteMilestones: string
+  quoteWarranty: string
   /** completion certificate checklist, one item per line */
   certChecks: string
 }
@@ -61,7 +82,7 @@ export interface Partner {
   placeholder: boolean
 }
 
-export type CategoryId = 'lighting' | 'cables' | 'civil' | 'maintenance'
+export type CategoryId = 'roads' | 'lighting' | 'excavation' | 'sports' | 'parks' | 'general'
 
 export interface Project {
   id: string
@@ -86,4 +107,6 @@ export interface LineItem {
   desc: string
   qty: number
   price: number
+  /** unit of measure shown in the BOQ (e.g. عدد، م.ط) */
+  unit?: string
 }

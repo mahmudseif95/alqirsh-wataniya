@@ -1,33 +1,42 @@
 import type { Partner } from '../types'
 
-/** Default showcase. Editable in /admin > Settings > Clients & partners (saved in the admin's browser). */
+/** Real clients shown on Home and About. Editable in /admin > Settings > Clients & partners. */
 export const defaultPartners: Partner[] = [
   {
     id: 'obeikan',
-    name: { ar: 'شركة العبيكان', en: 'Obeikan Company' },
-    sector: { ar: 'مشروع إنارة 8 متر - الرياض', en: '8 m lighting project - Riyadh' },
+    name: { ar: 'شركة العبيكان للاستثمار العقاري', en: 'Obeikan Real Estate Investment' },
+    sector: {
+      ar: 'طرق، أعمدة إنارة 6 و8 م، قواعد خرسانية، سور 3000 م وكلادينج',
+      en: 'Roads, 6 m & 8 m lighting poles, concrete foundations, 3000 m boundary wall and cladding',
+    },
     logo: '',
     placeholder: false,
   },
   {
-    id: 'slot-industrial',
-    name: { ar: 'القطاع الصناعي والتجاري', en: 'Industrial & commercial sector' },
-    sector: { ar: 'مصانع ومجمعات ومنشآت تجارية', en: 'Factories, complexes and commercial sites' },
+    id: 'meras',
+    name: { ar: 'شركة مراس للمقاولات', en: 'Meras Contracting' },
+    sector: {
+      ar: 'تأهيل حديقة صقرة بالبجادية: أعمدة زخرفية وأرضيات رياضية أكريليك 10 مم',
+      en: 'Saqrah Park rehabilitation, Al-Bijadiyah: decorative poles and 10 mm acrylic sports flooring',
+    },
     logo: '',
-    placeholder: true,
+    placeholder: false,
   },
   {
-    id: 'slot-municipal',
-    name: { ar: 'مشاريع البلديات والأرصفة', en: 'Municipal & pavement projects' },
-    sector: { ar: 'طرق وأرصفة وإنارة عامة', en: 'Roads, pavements and public lighting' },
+    id: 'madr',
+    name: { ar: 'شركة مدر للمقاولات العامة', en: 'Madr Contracting' },
+    sector: {
+      ar: 'دوار لباب بحريملاء: أسفلت وبردورات وإنترلوك وسلامة مرورية وإنارة',
+      en: 'Labab Roundabout, Huraymila: asphalt, curbstones, interlock, traffic safety and lighting',
+    },
     logo: '',
-    placeholder: true,
+    placeholder: false,
   },
   {
-    id: 'slot-subcontract',
-    name: { ar: 'المقاولات من الباطن', en: 'Subcontracting' },
-    sector: { ar: 'شراكات مع مقاولين رئيسيين', en: 'Partnerships with main contractors' },
+    id: 'himiras',
+    name: { ar: 'شركة هيميراس', en: 'Himiras' },
+    sector: { ar: 'أعمال كهربائية وبنية تحتية', en: 'Electrical and infrastructure works' },
     logo: '',
-    placeholder: true,
+    placeholder: false,
   },
 ]

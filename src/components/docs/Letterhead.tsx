@@ -38,7 +38,7 @@ export function Letterhead() {
         </>
       }
     >
-      <A4Sheet>
+      <A4Sheet banks>
         <div
           key={bump}
           className={`${lines ? 'ruled' : ''} flex-1`}

@@ -1,12 +1,12 @@
-import { ImagePlus, KeyRound, Loader2, RotateCcw, Trash2 } from 'lucide-react'
+import { ImagePlus, KeyRound, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { defaultCompany } from '../../data/company'
 import { changePassword } from '../../lib/auth'
 import { errMsg, IMAGE_ACCEPT, kindOf, MAX_BYTES, saveCompany } from '../../lib/cloud'
-import { normalizeSaPhone, toLocalSa } from '../../lib/format'
+import { normalizeSaPhone, toLocalSa, uid } from '../../lib/format'
 import { PartnersManager } from './PartnersManager'
-import type { Company } from '../../types'
+import type { BankAccount, Company } from '../../types'
 import { CompanyLogo } from '../CompanyLogo'
 
 type TextKey = {
@@ -19,19 +19,31 @@ const groups: Group[] = [
   {
     title: 'setContact',
     fields: [
-      { k: 'phone', label: 'Phone / الهاتف (05xxxxxxxx)', ltr: true },
+      { k: 'phone', label: 'Phone 1 / الهاتف 1 (05xxxxxxxx)', ltr: true },
+      { k: 'phoneNameAr', label: 'اسم صاحب الرقم 1' },
+      { k: 'phoneNameEn', label: 'Contact name 1', ltr: true },
+      { k: 'phone2', label: 'Phone 2 / الهاتف 2 (05xxxxxxxx)', ltr: true },
+      { k: 'phone2NameAr', label: 'اسم صاحب الرقم 2' },
+      { k: 'phone2NameEn', label: 'Contact name 2', ltr: true },
       { k: 'whatsapp', label: 'WhatsApp (05xxxxxxxx)', ltr: true },
       { k: 'email', label: 'Email', ltr: true },
+      { k: 'email2', label: 'Email 2 (GM)', ltr: true },
       { k: 'siteUrl', label: 'Website URL (QR code)', ltr: true },
     ],
   },
-  { title: 'setBank', fields: [{ k: 'iban', label: 'IBAN', ltr: true }] },
+  {
+    title: 'setBank',
+    fields: [
+      { k: 'beneficiaryAr', label: 'اسم المستفيد' },
+      { k: 'beneficiaryEn', label: 'Beneficiary name', ltr: true },
+      { k: 'iban', label: 'IBAN', ltr: true },
+    ],
+  },
   {
     title: 'setDefaults',
     fields: [
       { k: 'quoteValidDays', label: 'Quotation validity (days)', ltr: true },
       { k: 'quotePayment', label: 'Quotation payment schedule' },
-      { k: 'quoteExecution', label: 'Quotation execution duration' },
     ],
   },
   {
@@ -215,6 +227,35 @@ function SettingsForm() {
           <legend className="mb-2 font-display text-base font-extrabold text-heading">{t(g.title)}</legend>
           {g.title === 'setBank' && <p className="m-0 mb-2 text-sm text-steel">{t('ibanHint')}</p>}
           {g.title === 'setDefaults' && <p className="m-0 mb-2 text-sm text-steel">{t('defaultsHint')}</p>}
+          {g.title === 'setBank' && (
+            <div className="mb-4 grid gap-3">
+              {d.banks.map((b, i) => {
+                const upd = (patch: Partial<BankAccount>) => setD((s) => ({ ...s, banks: s.banks.map((x) => (x.id === b.id ? { ...x, ...patch } : x)) }))
+                return (
+                  <div key={b.id} className="grid items-end gap-2 rounded-md border border-line bg-surface p-3 sm:grid-cols-[1fr_1fr_1.6fr_auto]">
+                    <div>
+                      <label className="field-label" htmlFor={`bk-ar-${i}`}>{t('bankNameAr')}</label>
+                      <input id={`bk-ar-${i}`} className="field" dir="rtl" value={b.nameAr} onChange={(e) => upd({ nameAr: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="field-label" htmlFor={`bk-en-${i}`}>{t('bankNameEn')}</label>
+                      <input id={`bk-en-${i}`} className="field" dir="ltr" value={b.nameEn} onChange={(e) => upd({ nameEn: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="field-label" htmlFor={`bk-ib-${i}`}>{t('fIban')}</label>
+                      <input id={`bk-ib-${i}`} className="field" dir="ltr" value={b.iban} onChange={(e) => upd({ iban: e.target.value })} />
+                    </div>
+                    <button type="button" onClick={() => setD((s) => ({ ...s, banks: s.banks.filter((x) => x.id !== b.id) }))} aria-label={`${t('remove')} ${b.nameEn || i + 1}`} className="grid size-10 place-items-center rounded-md text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50">
+                      <Trash2 size={18} aria-hidden />
+                    </button>
+                  </div>
+                )
+              })}
+              <button type="button" onClick={() => setD((s) => ({ ...s, banks: [...s.banks, { id: uid(), nameAr: '', nameEn: '', iban: '' }] }))} className="inline-flex w-fit items-center gap-2 rounded-md border border-heading px-3 py-2 text-sm font-bold text-heading hover:bg-navy hover:text-white">
+                <Plus size={16} aria-hidden /> {t('addBank')}
+              </button>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {g.fields.map((f) => (
               <div key={f.k}>
@@ -230,6 +271,18 @@ function SettingsForm() {
         <div>
           <label className="field-label" htmlFor="s-quoteExtra">{t('fQuoteExtra')}</label>
           <textarea id="s-quoteExtra" rows={4} dir="auto" className="field" value={d.quoteExtra} onChange={(e) => set('quoteExtra', e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="s-quoteExecution">{t('fExecution')}</label>
+          <textarea id="s-quoteExecution" rows={5} dir="auto" className="field" value={d.quoteExecution} onChange={(e) => set('quoteExecution', e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="s-quoteMilestones">{t('fMilestones')}</label>
+          <textarea id="s-quoteMilestones" rows={4} dir="auto" className="field" value={d.quoteMilestones} onChange={(e) => set('quoteMilestones', e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="s-quoteWarranty">{t('fWarranty')}</label>
+          <textarea id="s-quoteWarranty" rows={3} dir="auto" className="field" value={d.quoteWarranty} onChange={(e) => set('quoteWarranty', e.target.value)} />
         </div>
         <div>
           <label className="field-label" htmlFor="s-certChecks">{t('fCertChecks')}</label>

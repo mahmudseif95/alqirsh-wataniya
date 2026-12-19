@@ -1,8 +1,9 @@
-import { FileSignature, FileText, Printer, Receipt, ScrollText, Upload } from 'lucide-react'
+import { FileSignature, FileText, Handshake, Printer, Receipt, ScrollText, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import type { DictKey } from '../../data/i18n'
 import { Completion } from '../docs/Completion'
+import { Contract } from '../docs/Contract'
 import { DocOptsProvider, type DocOpts } from '../docs/DocParts'
 import { Invoice } from '../docs/Invoice'
 import { Letterhead } from '../docs/Letterhead'
@@ -10,6 +11,7 @@ import { Quotation } from '../docs/Quotation'
 
 const tabs: { id: string; label: DictKey; icon: typeof FileText; View: () => React.JSX.Element }[] = [
   { id: 'quote', label: 'tabQuote', icon: FileText, View: Quotation },
+  { id: 'contract', label: 'tabContract', icon: Handshake, View: Contract },
   { id: 'invoice', label: 'tabInvoice', icon: Receipt, View: Invoice },
   { id: 'letter', label: 'tabLetter', icon: ScrollText, View: Letterhead },
   { id: 'cert', label: 'tabCert', icon: FileSignature, View: Completion },

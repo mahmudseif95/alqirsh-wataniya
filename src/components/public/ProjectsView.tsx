@@ -46,7 +46,7 @@ export function ProjectsView() {
       <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label={t('filterCategory')}>
         <button className={chip(cat === 'all')} onClick={() => setCat('all')} aria-pressed={cat === 'all'}>{t('all')}</button>
         {categories.map((c) => (
-          <button key={c.id} className={chip(cat === c.id)} onClick={() => setCat(c.id)} aria-pressed={cat === c.id}>{L(c.label)}</button>
+          <button key={c.id} className={chip(cat === c.id)} onClick={() => setCat(c.id)} aria-pressed={cat === c.id}>{L(c.short)} <span className="font-latin text-xs opacity-70">{projects.filter((p) => p.category === c.id).length}</span></button>
         ))}
         <label className="ms-auto flex items-center gap-2 text-sm font-bold text-steel">
           <MapPin size={16} aria-hidden /> {t('cityLabel')}
@@ -91,8 +91,8 @@ export function ProjectsView() {
                   </span>
                   <span className="flex flex-1 flex-col p-5">
                     <span className="flex items-center gap-3 text-sm font-bold text-gold-ink">
-                      <span>{L(categories.find((c) => c.id === p.category)!.label)}</span>
-                      <span className="flex items-center gap-1 text-steel"><MapPin size={14} aria-hidden />{L(p.city)}</span>
+                      <span>{L(categories.find((c) => c.id === p.category)!.short)}</span>
+                      {L(p.city) && <span className="flex items-center gap-1 text-steel"><MapPin size={14} aria-hidden />{L(p.city)}</span>}
                     </span>
                     <span className="mt-2 block font-display text-lg font-extrabold leading-snug text-heading"><Iso>{title}</Iso></span>
                     <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-ink/80"><Iso>{L(p.details)}</Iso></span>

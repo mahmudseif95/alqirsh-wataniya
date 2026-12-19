@@ -1,3 +1,5 @@
+import type { Company } from '../types'
+
 export const sar = (n: number, lang: 'ar' | 'en' = 'en') =>
   new Intl.NumberFormat(lang === 'ar' ? 'en-US' : 'en-US', {
     minimumFractionDigits: 2,
@@ -49,3 +51,22 @@ export function normalizeSaPhone(input: string): string {
 
 /** "9665xxxxxxxx" -> "05xxxxxxxx" for editing. */
 export const toLocalSa = (n: string) => (/^9665\d{8}$/.test(n) ? '0' + n.slice(3) : n)
+
+type AddressFields = Pick<Company, 'countryAr' | 'countryEn' | 'cityAr' | 'cityEn' | 'districtAr' | 'districtEn' | 'streetAr' | 'streetEn' | 'buildingNo' | 'secondaryNo' | 'shortAddress'>
+
+/** Full national address in one line, in the official order (country - city - district - street - building - secondary). */
+export function nationalAddress(c: AddressFields, lang: 'ar' | 'en'): string {
+  return lang === 'ar'
+    ? `${c.countryAr} - ${c.cityAr} - ${c.districtAr} - ${c.streetAr} - مبنى ${c.buildingNo} - فرعي ${c.secondaryNo} (العنوان المختصر: ${c.shortAddress})`
+    : `${c.countryEn} - ${c.cityEn} - ${c.districtEn} - ${c.streetEn} - Building ${c.buildingNo} - Secondary ${c.secondaryNo} (Short Address: ${c.shortAddress})`
+}
+
+/** The company's phone numbers (those that are filled in) with the contact person's name. */
+export function contactPhones(c: Company): { phone: string; nameAr: string; nameEn: string }[] {
+  return [
+    { phone: c.phone, nameAr: c.phoneNameAr, nameEn: c.phoneNameEn },
+    { phone: c.phone2, nameAr: c.phone2NameAr, nameEn: c.phone2NameEn },
+  ].filter((p) => p.phone.trim())
+}
+
+export const contactEmails = (c: Company): string[] => [c.email, c.email2].filter((e) => e.trim())

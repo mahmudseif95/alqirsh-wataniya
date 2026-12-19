@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { contactEmails, nationalAddress } from '../../lib/format'
 import { printProfile } from '../../lib/printProfile'
 import { BrandEmblem } from '../BrandEmblem'
 import { CredentialCells } from '../Credentials'
@@ -7,10 +8,7 @@ import { PartnersShowcase } from '../PartnersShowcase'
 
 export function AboutView() {
   const { t, lang, company: c } = useApp()
-  const ar = lang === 'ar'
-  const full = ar
-    ? `${c.buildingNo} ${c.streetAr}، ${c.districtAr}، ${c.cityAr} ${c.postal}، ${c.countryAr}`
-    : `${c.buildingNo} ${c.streetEn}, ${c.districtEn}, ${c.cityEn} ${c.postal}, ${c.countryEn}`
+  const full = nationalAddress(c, lang)
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
@@ -33,7 +31,7 @@ export function AboutView() {
         <dt className="font-bold text-steel">{t('aboutAddressFull')}</dt>
         <dd className="m-0 font-bold text-heading"><bdi>{full}</bdi></dd>
         <dt className="font-bold text-steel">{t('credEmail')}</dt>
-        <dd className="m-0 font-bold text-heading"><bdi className="ltr-num">{c.email}</bdi></dd>
+        <dd className="m-0 font-bold text-heading"><bdi className="ltr-num">{contactEmails(c).join(' | ')}</bdi></dd>
       </dl>
 
       <PartnersShowcase className="mt-14" />

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../../context/AppContext'
+import { contactEmails, contactPhones, nationalAddress } from '../../lib/format'
 import { CompanyLogo } from '../CompanyLogo'
 import { CompanyStamp } from '../CompanyStamp'
 
@@ -81,8 +82,10 @@ function Preview({ children }: { children: ReactNode }) {
 /* ---------- sheet pieces ---------- */
 const ar = (s: string) => <span>{s}</span>
 
-export function A4Sheet({ title, aside, children }: { title?: { ar: string; en: string }; aside?: ReactNode; children: ReactNode }) {
+export function A4Sheet({ title, aside, banks, children }: { title?: { ar: string; en: string }; aside?: ReactNode; /** compact bank strip in the footer (letterhead) */ banks?: boolean; children: ReactNode }) {
   const { company: c } = useApp()
+  const phones = contactPhones(c)
+  const bankList = c.banks.filter((b) => b.iban.trim())
   return (
     <article className="a4-sheet" dir="rtl" lang="ar">
       <header className="keep">
@@ -100,7 +103,7 @@ export function A4Sheet({ title, aside, children }: { title?: { ar: string; en: 
             <div style={{ fontSize: '8.8pt', lineHeight: 1.7 }}>
               <div>س.ت <small dir="ltr" className="ltr-lat">CR</small> <b className="num">{c.cr}</b></div>
               <div>الرقم الضريبي <small dir="ltr" className="ltr-lat">VAT</small> <b className="num">{c.vat}</b></div>
-              <div className="num" style={{ textAlign: 'right' }}>{c.email}</div>
+              {contactEmails(c).map((e) => <div key={e} className="num" style={{ textAlign: 'right' }}>{e}</div>)}
             </div>
             {aside}
           </div>
@@ -116,18 +119,23 @@ export function A4Sheet({ title, aside, children }: { title?: { ar: string; en: 
       <div className="flex flex-1 flex-col">{children}</div>
       <footer className="keep" style={{ marginTop: '10pt', paddingTop: '6pt', borderTop: '1.4pt solid #c89d3c', fontSize: '8.6pt', color: '#33425c', lineHeight: 1.5 }}>
         <div className="flex justify-between gap-6">
-          <div>
-            <b>العنوان الوطني:</b> <b className="num">{c.shortAddress}</b>، مبنى <span className="num">{c.buildingNo}</span>، {c.streetAr}، {c.districtAr}، {c.cityAr} <span className="num">{c.postal}</span>، {c.countryAr}
+          <div style={{ flex: 1 }}>
+            <b>العنوان الوطني:</b> {nationalAddress(c, 'ar').replace(/\(.*\)/, '').trim()} (العنوان المختصر: <b className="num">{c.shortAddress}</b>)
           </div>
-          <div dir="ltr" className="text-end" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-            <b>National Address:</b> <b>{c.shortAddress}</b>, Bldg {c.buildingNo}, {c.streetEn}, {c.districtEn}, {c.cityEn} {c.postal}, KSA
+          <div dir="ltr" style={{ flex: 1, fontFamily: 'Plus Jakarta Sans' }}>
+            <b>National Address:</b> {nationalAddress(c, 'en').replace(/\(.*\)/, '').trim()} (Short Address: <b>{c.shortAddress}</b>)
           </div>
         </div>
-        {(c.phone || c.iban) && (
-          <div className="num" style={{ textAlign: 'center', marginTop: '2pt' }}>
-            {c.phone && <span>{c.phone}</span>}
-            {c.phone && c.iban && <span> &nbsp;|&nbsp; </span>}
-            {c.iban && <span>IBAN: {c.iban}</span>}
+        <div className="num" style={{ textAlign: 'center', marginTop: '2pt', whiteSpace: 'normal' }}>
+          {phones.map((p, i) => (
+            <span key={p.phone}>{i > 0 && ' | '}{p.phone} <span style={{ fontFamily: 'Tajawal', color: '#566580' }}>({p.nameAr})</span></span>
+          ))}
+          {phones.length > 0 && ' | '}
+          {contactEmails(c).join(' | ')}
+        </div>
+        {banks && bankList.length > 0 && (
+          <div dir="ltr" className="num" style={{ textAlign: 'center', marginTop: '2pt', fontSize: '7.6pt', whiteSpace: 'normal' }}>
+            {bankList.map((b, i) => <span key={b.id}>{i > 0 && ' | '}<b>{b.nameEn}</b> {b.iban}</span>)}
           </div>
         )}
       </footer>
@@ -171,7 +179,8 @@ export function SignBlock({ left }: { left?: { a: string; e: string; name?: stri
         {o.sign && (
           <>
             <div style={{ fontSize: '9.5pt', fontWeight: 700 }}>
-              عن {company.nameAr} <small dir="ltr" className="ltr-lat" style={{ color: '#566580' }}>For {company.nameEn}</small>
+              عن {company.nameAr}
+              <small dir="ltr" className="ltr-lat block text-end" style={{ color: '#566580', fontSize: '7.6pt' }}>For {company.nameEn}</small>
             </div>
             <div className="relative" style={{ height: '17mm', borderBottom: '0.8pt solid #0b1d3a' }}>
               {o.sigImg && <img src={o.sigImg} alt="" className="absolute bottom-1 start-2 max-h-[15mm] max-w-[55mm] object-contain" />}

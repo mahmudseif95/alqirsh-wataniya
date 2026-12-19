@@ -9,7 +9,7 @@ export function Completion() {
   const checks = c.certChecks.split('\n').filter((l) => l.trim())
   const [no, setNo] = useState('CC-2026-001')
   const [date, setDate] = useState(todayISO())
-  const [client, setClient] = useState('شركة العبيكان')
+  const [client, setClient] = useState('شركة العبيكان للاستثمار العقاري')
   const [project, setProject] = useState('توريد وتركيب أعمدة إنارة 8 متر')
   const [location, setLocation] = useState('الرياض، المملكة العربية السعودية')
   const [ref, setRef] = useState('')

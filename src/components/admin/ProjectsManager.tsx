@@ -28,7 +28,7 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
   const [city, setCity] = useState(initial?.city.ar || cities[0].ar)
   const [districtAr, setDistrictAr] = useState(initial?.district.ar ?? '')
   const [districtEn, setDistrictEn] = useState(initial?.district.en ?? '')
-  const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'lighting')
+  const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'roads')
   const [detAr, setDetAr] = useState(initial?.details.ar ?? '')
   const [detEn, setDetEn] = useState(initial?.details.en ?? '')
   const [completion, setCompletion] = useState(initial?.completionDate ?? '')

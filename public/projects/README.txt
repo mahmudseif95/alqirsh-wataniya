@@ -10,6 +10,12 @@ and matched to a project by the START of the file name. No code changes are need
                                                   video       video-1.mp4
   Road paving, pavements & lighting (Riyadh)     paving      paving-1.jpg   paving-2.webp  paving-video-1.mp4
   Civil works & exterior, commercial building    building    building-1.jpg building-2.png
+  Obeikan reinforced concrete foundations        foundation  foundation-1.jpg
+  Obeikan 3000 m boundary wall & cladding        wall        wall-1.jpg  cladding-1.jpg   (prefix: wall or cladding)
+  Labab Roundabout, Huraymila (Madr)             labab       labab-1.jpg
+  Saqrah Park rehabilitation (Meras)             saqrah      saqrah-1.jpg
+  Saqrah Park acrylic sports flooring (Meras)    sports      sports-1.jpg
+  Himiras electrical & infrastructure            himiras     himiras-1.jpg
 
   Formats: .jpg .jpeg .png .webp (photos)   .mp4 .webm (videos)
 

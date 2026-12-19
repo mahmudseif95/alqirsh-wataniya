@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# raw, unprocessed site photos (curated ones live in public/images/projects)
+site-photos/

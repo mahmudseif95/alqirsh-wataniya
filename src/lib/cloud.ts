@@ -19,7 +19,9 @@ export function errMsg(e: unknown): string {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const newId = () => crypto.randomUUID()
 
-const CATEGORY_IDS: CategoryId[] = ['lighting', 'cables', 'civil', 'maintenance']
+const CATEGORY_IDS: CategoryId[] = ['roads', 'lighting', 'excavation', 'sports', 'parks', 'general']
+/** category ids used before the six-scope split: rows saved with them keep working */
+const LEGACY_CATEGORY: Record<string, CategoryId> = { cables: 'lighting', civil: 'excavation', maintenance: 'general' }
 
 /* ───────────── storage ───────────── */
 
@@ -111,7 +113,7 @@ const toProject = (r: ProjectRow): Project => ({
   client: { ar: r.client_ar, en: r.client_en },
   city: { ar: r.city_ar, en: r.city_en },
   district: { ar: r.district_ar, en: r.district_en },
-  category: CATEGORY_IDS.includes(r.category as CategoryId) ? (r.category as CategoryId) : 'maintenance',
+  category: CATEGORY_IDS.includes(r.category as CategoryId) ? (r.category as CategoryId) : (LEGACY_CATEGORY[r.category] ?? 'general'),
   details: { ar: r.description_ar, en: r.description_en },
   images: r.images ?? [],
   videos: r.videos ?? [],
@@ -301,15 +303,16 @@ interface CompanyRow {
 const toCompany = (r: CompanyRow): Company => ({
   ...defaultCompany,
   ...(r.extra ?? {}),
-  phone: r.phone,
-  whatsapp: r.whatsapp,
+  // empty contact columns fall back to the official numbers
+  phone: r.phone || defaultCompany.phone,
+  whatsapp: r.whatsapp || defaultCompany.whatsapp,
   email: r.email || defaultCompany.email,
   siteUrl: r.site_url,
   iban: r.iban,
   quoteValidDays: r.quote_valid_days,
-  quotePayment: r.quote_payment,
-  quoteExecution: r.quote_execution,
-  quoteExtra: r.quote_extra,
+  quotePayment: r.quote_payment || defaultCompany.quotePayment,
+  quoteExecution: r.quote_execution || defaultCompany.quoteExecution,
+  quoteExtra: r.quote_extra || defaultCompany.quoteExtra,
   certChecks: r.cert_checks,
   logo: r.logo_url,
   stampOn: r.stamp_on,
