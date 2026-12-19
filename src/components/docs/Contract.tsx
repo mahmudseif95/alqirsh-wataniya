@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { sar, todayISO, totals, uid } from '../../lib/format'
 import type { LineItem } from '../../types'
-import { Iso } from '../Iso'
 import { BankAccounts, BoqTable, MilestonesTable, NumList, Sec, TotalsBox } from './BoqParts'
-import { A4Sheet, AreaIn, DocLayout, MetaGrid, SignBlock, TextIn, fmtDate, useDocOpts } from './DocParts'
+import { A4Sheet, AreaIn, DocLayout, MetaGrid, SignBlock, TextIn, useDocOpts } from './DocParts'
+import { Ed, EdDate } from './Inline'
 import { ItemsEditor } from './ItemsEditor'
 
 const DEFAULT_TERMS = [
@@ -72,11 +72,11 @@ export function Contract() {
       <A4Sheet title={{ ar: 'عقد مقاولة', en: 'Construction Contract' }}>
         <MetaGrid
           rows={[
-            { a: 'رقم العقد', e: 'Contract No.', v: <span className="num">{no}</span> },
-            { a: 'التاريخ', e: 'Date', v: <span className="num">{fmtDate(date)}</span> },
-            { a: 'المشروع', e: 'Project', v: <Iso>{project}</Iso> },
-            { a: 'الموقع', e: 'Location', v: location },
-            { a: 'مدة التنفيذ', e: 'Duration', v: days ? <span>{days} يوم</span> : '' },
+            { a: 'رقم العقد', e: 'Contract No.', v: <Ed plain dir="ltr" className="num" value={no} onChange={setNo} placeholder="CT-…" /> },
+            { a: 'التاريخ', e: 'Date', v: <EdDate value={date} onChange={setDate} /> },
+            { a: 'المشروع', e: 'Project', v: <Ed value={project} onChange={setProject} placeholder="اسم المشروع" /> },
+            { a: 'الموقع', e: 'Location', v: <Ed value={location} onChange={setLocation} placeholder="الموقع" /> },
+            { a: 'مدة التنفيذ', e: 'Duration', v: <span><Ed plain dir="ltr" className="num" value={days} onChange={setDays} placeholder="60" /> يوم</span> },
             { a: 'قيمة العقد شامل الضريبة', e: 'Contract value incl. VAT', v: <span className="num">{sar(tt.total)} SAR</span> },
           ]}
         />
@@ -99,9 +99,9 @@ export function Contract() {
             e="Second party (Client)"
             a="العميل"
             rows={[
-              ['الاسم', client],
-              ['السجل التجاري', clientCr ? <span key="cr" className="num">{clientCr}</span> : ''],
-              ['يمثلها', clientRep],
+              ['الاسم', <Ed key="n" value={client} onChange={setClient} placeholder="اسم العميل" />],
+              ['السجل التجاري', <Ed key="cr" plain dir="ltr" className="num" value={clientCr} onChange={setClientCr} placeholder="رقم السجل" />],
+              ['يمثلها', <Ed key="rep" value={clientRep} onChange={setClientRep} placeholder="الممثل" />],
             ]}
           />
         </div>
@@ -110,32 +110,26 @@ export function Contract() {
           <p className="m-0" style={{ fontSize: '9.8pt', marginBottom: '5pt' }}>
             اتفق الطرفان على أن ينفّذ الطرف الأول الأعمال المبيّنة في جدول الكميات والأسعار التالي للمشروع الموضّح أعلاه.
           </p>
-          <BoqTable items={items} />
+          <BoqTable items={items} onChange={setItems} />
           <TotalsBox {...tt} />
         </Sec>
 
-        {execution.trim() && (
-          <Sec a="المادة 2: شروط التنفيذ" e="Article 2 — Execution terms">
-            <NumList text={execution} />
-          </Sec>
-        )}
-        <Sec a="المادة 3: جدول الدفعات" e="Article 3 — Payment milestones">
-          <MilestonesTable text={milestones} total={tt.total} />
+        <Sec a="المادة 2: شروط التنفيذ" e="Article 2 — Execution terms" empty={!execution.trim()}>
+          <NumList text={execution} onChange={setExecution} />
         </Sec>
-        {warranty.trim() && (
-          <Sec a="المادة 4: الضمان" e="Article 4 — Warranty">
-            <p className="m-0" style={{ fontSize: '9.8pt' }}><Iso>{warranty}</Iso></p>
-          </Sec>
-        )}
-        {terms.trim() && (
-          <Sec a="المادة 5: أحكام عامة" e="Article 5 — General provisions">
-            <NumList text={terms} />
-          </Sec>
-        )}
+        <Sec a="المادة 3: جدول الدفعات" e="Article 3 — Payment milestones">
+          <MilestonesTable text={milestones} total={tt.total} onChange={setMilestones} />
+        </Sec>
+        <Sec a="المادة 4: الضمان" e="Article 4 — Warranty" empty={!warranty.trim()}>
+          <div style={{ fontSize: '9.8pt' }}><Ed multiline value={warranty} onChange={setWarranty} placeholder="نص الضمان…" /></div>
+        </Sec>
+        <Sec a="المادة 5: أحكام عامة" e="Article 5 — General provisions" empty={!terms.trim()}>
+          <NumList text={terms} onChange={setTerms} />
+        </Sec>
 
         <BankAccounts />
         <div className="flex-1" />
-        <SignBlock left={{ a: 'الطرف الثاني', e: 'Second party', name: clientRep || client }} />
+        <SignBlock left={{ a: 'الطرف الثاني', e: 'Second party', name: <Ed value={clientRep} onChange={setClientRep} placeholder={client || 'الاسم والتوقيع'} /> }} />
       </A4Sheet>
     </DocLayout>
   )

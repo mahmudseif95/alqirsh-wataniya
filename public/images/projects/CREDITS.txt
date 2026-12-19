@@ -13,3 +13,10 @@ golf-turf-green.jpg  <- https://www.pexels.com/photo/34673793/
 electrical-substation-work.jpg  <- https://www.pexels.com/photo/11477908/
 
 All other files in this folder are AlQirsh AlWataniya site photos.
+
+Added (Pexels License, free for commercial use; illustrative only):
+lighting-pole-8m-street.jpg  <- https://www.pexels.com/photo/2569861/
+lighting-pole-tall-palm.jpg  <- https://www.pexels.com/photo/18201059/
+five-a-side-night-pitch.jpg  <- https://www.pexels.com/photo/16826138/
+five-a-side-goal-floodlight.jpg  <- https://www.pexels.com/photo/16826135/
+artificial-turf-pitch.jpg  <- https://www.pexels.com/photo/17264600/

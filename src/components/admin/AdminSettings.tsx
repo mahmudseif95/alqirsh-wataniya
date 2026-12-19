@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext'
 import { defaultCompany } from '../../data/company'
 import { changePassword } from '../../lib/auth'
 import { errMsg, IMAGE_ACCEPT, kindOf, MAX_BYTES, saveCompany } from '../../lib/cloud'
-import { normalizeSaPhone, toLocalSa, uid } from '../../lib/format'
+import { cleanIban, normalizeSaPhone, toLocalSa, uid } from '../../lib/format'
 import { PartnersManager } from './PartnersManager'
 import type { BankAccount, Company } from '../../types'
 import { CompanyLogo } from '../CompanyLogo'
@@ -243,7 +243,7 @@ function SettingsForm() {
                     </div>
                     <div>
                       <label className="field-label" htmlFor={`bk-ib-${i}`}>{t('fIban')}</label>
-                      <input id={`bk-ib-${i}`} className="field" dir="ltr" value={b.iban} onChange={(e) => upd({ iban: e.target.value })} />
+                      <input id={`bk-ib-${i}`} className="field" dir="ltr" value={b.iban} onChange={(e) => upd({ iban: cleanIban(e.target.value) })} />
                     </div>
                     <button type="button" onClick={() => setD((s) => ({ ...s, banks: s.banks.filter((x) => x.id !== b.id) }))} aria-label={`${t('remove')} ${b.nameEn || i + 1}`} className="grid size-10 place-items-center rounded-md text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50">
                       <Trash2 size={18} aria-hidden />
@@ -260,7 +260,7 @@ function SettingsForm() {
             {g.fields.map((f) => (
               <div key={f.k}>
                 <label className="field-label" htmlFor={`s-${f.k}`}>{f.k === 'whatsapp' ? t('fWhatsapp') : f.k === 'iban' ? t('fIban') : f.k === 'siteUrl' ? t('fSiteUrl') : f.label}</label>
-                <input id={`s-${f.k}`} className="field" dir={f.ltr ? 'ltr' : 'rtl'} value={d[f.k]} placeholder={f.k === 'siteUrl' ? window.location.origin : undefined} onChange={(e) => set(f.k, e.target.value)} />
+                <input id={`s-${f.k}`} className="field" dir={f.ltr ? 'ltr' : 'rtl'} value={d[f.k]} placeholder={f.k === 'siteUrl' ? window.location.origin : undefined} onChange={(e) => set(f.k, f.k === 'iban' ? cleanIban(e.target.value) : e.target.value)} />
                 {f.k === 'siteUrl' && <p className="m-0 mt-1 text-xs text-steel">{t('siteUrlHint')}</p>}
               </div>
             ))}

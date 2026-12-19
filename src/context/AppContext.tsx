@@ -3,7 +3,8 @@ import { defaultCompany } from '../data/company'
 import { defaultPartners } from '../data/partners'
 import { dict, type DictKey } from '../data/i18n'
 import { projects as seedProjects } from '../data/projects'
-import { fetchSnapshot } from '../lib/cloud'
+import { fetchSnapshot, saveCompany } from '../lib/cloud'
+import { normalizeCompany } from '../lib/format'
 import { existingOnly } from '../lib/media'
 import { supabaseEnabled } from '../lib/supabase'
 import type { Company, Lang, Localized, Partner, Project } from '../types'
@@ -19,8 +20,12 @@ interface Ctx {
   company: Company
   /** projects stored in Supabase (editable in /admin), in display order */
   cloudProjects: Project[]
-  /** cloud projects followed by the static seed projects */
+  /** cloud projects followed by the built-in seed projects (minus the ones the admin deleted or replaced) */
   projects: Project[]
+  /** built-in seed projects still shown on the site (editable / deletable in /admin) */
+  seedProjects: Project[]
+  /** hides built-in projects site-wide (stored in the company settings) */
+  hideSeeds: (ids: string[]) => Promise<void>
   partners: Partner[]
   cloud: { enabled: boolean; loading: boolean; failed: boolean }
   /** re-fetches projects, partners and company settings (after an admin save) */
@@ -55,7 +60,7 @@ function loadCompany(): Company {
     if (raw) {
       const c = { ...defaultCompany, ...JSON.parse(raw) }
       if (c.siteUrl === OLD_PLACEHOLDER_URL) c.siteUrl = '' // earlier placeholder, not a real address
-      return c
+      return normalizeCompany(c)
     }
   } catch {
     /* ignore corrupt storage */
@@ -121,7 +126,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (snap.projects) setCloudProjects(snap.projects)
       // an empty partners table means "not set up yet": keep the defaults / this browser's old list
       if (snap.partners && snap.partners.length > 0) setPartners(snap.partners)
-      if (snap.company) setCompany(snap.company)
+      if (snap.company) setCompany(normalizeCompany(snap.company))
       setCloudState({ loading: false, failed: snap.projects === null || snap.partners === null || snap.company === undefined })
     } catch {
       setCloudState({ loading: false, failed: true })
@@ -131,6 +136,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void reload()
   }, [reload])
+
+  const hidden = company.hiddenSeeds
+  const shownSeeds = useMemo(() => seeds.filter((p) => !hidden.includes(p.id)), [seeds, hidden])
+
+  const hideSeeds = useCallback(
+    async (ids: string[]) => {
+      // never write a stand-in company over the real one when the first load failed
+      if (cloudState.failed) throw new Error(dict[lang].loadFailed)
+      await saveCompany({ ...company, hiddenSeeds: [...new Set([...company.hiddenSeeds, ...ids])] }, undefined, company.logo)
+      await reload()
+    },
+    [cloudState.failed, company, lang, reload],
+  )
 
   const value = useMemo<Ctx>(
     () => ({
@@ -143,14 +161,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       L: (v) => v[lang] || v.ar || v.en,
       company,
       cloudProjects,
-      projects: [...cloudProjects, ...seeds],
+      projects: [...cloudProjects, ...shownSeeds],
+      seedProjects: shownSeeds,
+      hideSeeds,
       partners,
       cloud: { enabled: supabaseEnabled, loading: cloudState.loading, failed: cloudState.failed },
       reload,
       toast: setToastMsg,
       toastMsg,
     }),
-    [lang, dir, theme, company, cloudProjects, seeds, partners, cloudState, reload, toastMsg],
+    [lang, dir, theme, company, cloudProjects, shownSeeds, hideSeeds, partners, cloudState, reload, toastMsg],
   )
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>

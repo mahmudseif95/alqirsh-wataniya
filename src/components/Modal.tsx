@@ -1,6 +1,8 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../context/AppContext'
+import { useBodyScrollLock } from '../lib/scrollLock'
 
 interface Props {
   title: string
@@ -16,22 +18,23 @@ export function Modal({ title, onClose, children, footer, wide }: Props) {
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
+  useBodyScrollLock()
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    ref.current?.focus()
+    // preventScroll: focusing must never move the page behind the overlay
+    ref.current?.focus({ preventScroll: true })
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-      prev?.focus?.()
+      prev?.focus?.({ preventScroll: true })
     }
   }, [])
 
-  return (
+  // rendered in a portal on <body>: no ancestor transform/animation can turn `fixed` into "relative to the page"
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-scrim/60 p-3 backdrop-blur-sm print:hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/60 p-3 backdrop-blur-sm print:hidden"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -51,6 +54,7 @@ export function Modal({ title, onClose, children, footer, wide }: Props) {
         <div className="overflow-y-auto p-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-3 border-t border-line bg-paper px-5 py-3">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

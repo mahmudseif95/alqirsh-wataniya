@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Iso } from '../Iso'
 import { useApp } from '../../context/AppContext'
 import { round2, sar, totals, uid } from '../../lib/format'
 import { qrDataUrl } from '../../lib/qr'
 import { zatcaBase64 } from '../../lib/zatca'
 import type { LineItem } from '../../types'
-import { A4Sheet, AreaIn, Bi, DocLayout, MetaGrid, SignBlock, TextIn, fmtDate } from './DocParts'
-import { BankAccounts } from './BoqParts'
+import { A4Sheet, AreaIn, Bi, DocLayout, MetaGrid, SignBlock, TextIn } from './DocParts'
+import { AddRowButton, BankAccounts, RowRemove } from './BoqParts'
+import { Ed, EdDate, EdNum } from './Inline'
 import { ItemsEditor } from './ItemsEditor'
 
 const nowLocal = () => {
@@ -49,7 +49,6 @@ export function Invoice() {
     }
   }, [payload])
 
-  const date = stamp.slice(0, 10)
   return (
     <DocLayout
       editor={
@@ -76,13 +75,13 @@ export function Invoice() {
       >
         <MetaGrid
           rows={[
-            { a: 'رقم الفاتورة', e: 'Invoice No.', v: <span className="num">{no}</span> },
-            { a: 'تاريخ الإصدار', e: 'Issue date', v: <span className="num">{fmtDate(date)} {stamp.slice(11, 16)}</span> },
+            { a: 'رقم الفاتورة', e: 'Invoice No.', v: <Ed plain dir="ltr" className="num" value={no} onChange={setNo} placeholder="INV-…" /> },
+            { a: 'تاريخ الإصدار', e: 'Issue date', v: <EdDate withTime value={stamp} onChange={setStamp} /> },
             { a: 'البائع', e: 'Seller', v: c.nameAr },
             { a: 'الرقم الضريبي للبائع', e: 'Seller VAT', v: <span className="num">{c.vat}</span> },
-            { a: 'المشتري', e: 'Buyer', v: buyer },
-            { a: 'الرقم الضريبي للمشتري', e: 'Buyer VAT', v: buyerVat ? <span className="num">{buyerVat}</span> : '' },
-            { a: 'عنوان المشتري', e: 'Buyer address', v: buyerAddr },
+            { a: 'المشتري', e: 'Buyer', v: <Ed value={buyer} onChange={setBuyer} placeholder="اسم المشتري" /> },
+            { a: 'الرقم الضريبي للمشتري', e: 'Buyer VAT', v: <Ed plain dir="ltr" className="num" value={buyerVat} onChange={setBuyerVat} placeholder="اختياري" /> },
+            { a: 'عنوان المشتري', e: 'Buyer address', v: <Ed value={buyerAddr} onChange={setBuyerAddr} placeholder="العنوان" /> },
             { a: 'العملة', e: 'Currency', v: 'SAR / ريال سعودي' },
           ]}
         />
@@ -102,12 +101,16 @@ export function Invoice() {
             {items.map((it, n) => {
               const base = round2(it.qty * it.price)
               const vat = round2(base * 0.15)
+              const upd = (patch: Partial<LineItem>) => setItems((s) => s.map((x) => (x.id === it.id ? { ...x, ...patch } : x)))
               return (
                 <tr key={it.id}>
-                  <td className="num" style={{ textAlign: 'center' }}>{n + 1}</td>
-                  <td style={{ whiteSpace: 'pre-wrap' }}><Iso>{it.desc}</Iso></td>
-                  <td className="num" style={{ textAlign: 'center' }}>{it.qty}</td>
-                  <td className="num">{sar(it.price)}</td>
+                  <td className="num relative" style={{ textAlign: 'center' }}>
+                    {n + 1}
+                    {items.length > 1 && <RowRemove onClick={() => setItems((s) => s.filter((x) => x.id !== it.id))} />}
+                  </td>
+                  <td style={{ whiteSpace: 'pre-wrap' }}><Ed multiline value={it.desc} onChange={(v) => upd({ desc: v })} placeholder="وصف البند…" /></td>
+                  <td className="num" style={{ textAlign: 'center' }}><EdNum value={it.qty} format={String} onChange={(v) => upd({ qty: v })} /></td>
+                  <td className="num"><EdNum value={it.price} onChange={(v) => upd({ price: v })} /></td>
                   <td className="num">{sar(base)}</td>
                   <td className="num">{sar(vat)}</td>
                   <td className="num"><b>{sar(base + vat)}</b></td>
@@ -116,6 +119,7 @@ export function Invoice() {
             })}
           </tbody>
         </table>
+        <AddRowButton onClick={() => setItems((s) => [...s, { id: uid(), desc: '', qty: 1, price: 0, unit: '' }])} />
         <div className="keep" style={{ marginTop: '10pt', marginInlineStart: 'auto', width: '88mm', fontSize: '10pt' }}>
           <div className="flex justify-between" style={{ padding: '3pt 6pt' }}><Bi a="المجموع الخاضع للضريبة" e="Subtotal" /><span className="num">{sar(tt.subtotal)}</span></div>
           <div className="flex justify-between" style={{ padding: '3pt 6pt' }}><Bi a="ضريبة القيمة المضافة 15%" e="VAT 15%" /><span className="num">{sar(tt.vat)}</span></div>
@@ -125,7 +129,9 @@ export function Invoice() {
           </div>
         </div>
         <BankAccounts />
-        {notes && <p className="keep" style={{ marginTop: '10pt', fontSize: '9.6pt' }}><b>ملاحظات / Notes:</b> {notes}</p>}
+        <div className={`keep ${notes.trim() ? '' : 'print:hidden'}`} style={{ marginTop: '10pt', fontSize: '9.6pt' }}>
+          <b>ملاحظات / Notes:</b> <Ed multiline className="ed-optional" value={notes} onChange={setNotes} placeholder="أضف ملاحظات…" />
+        </div>
         <div className="flex-1" />
         <SignBlock />
       </A4Sheet>

@@ -70,6 +70,8 @@ export interface Company {
   quoteWarranty: string
   /** completion certificate checklist, one item per line */
   certChecks: string
+  /** ids of built-in (seed) projects the admin deleted or replaced with an edited copy */
+  hiddenSeeds: string[]
 }
 
 export interface Partner {

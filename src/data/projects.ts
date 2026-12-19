@@ -14,6 +14,9 @@ export const cities: Localized[] = [
   { ar: 'الرياض', en: 'Riyadh' },
   { ar: 'حريملاء', en: 'Huraymila' },
   { ar: 'البجادية', en: 'Al-Bijadiyah' },
+  { ar: 'الدرعية', en: 'Diriyah' },
+  { ar: 'شقراء', en: 'Shaqra' },
+  { ar: 'الخرج', en: 'Al-Kharj' },
   { ar: 'جدة', en: 'Jeddah' },
   { ar: 'مكة المكرمة', en: 'Makkah' },
   { ar: 'المدينة المنورة', en: 'Madinah' },
@@ -77,7 +80,7 @@ export const projects: Project[] = [
     id: 'asphalt-paving-compaction',
     title: { ar: 'سفلتة ودمك الطرق بالخلطات الأسفلتية الساخنة', en: 'Hot-mix asphalt paving and compaction' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'الخرج', en: 'Al-Kharj' },
     district: { ar: '', en: '' },
     category: 'roads',
     details: {
@@ -91,7 +94,7 @@ export const projects: Project[] = [
     id: 'road-milling-tack-coat',
     title: { ar: 'كشط الأسفلت وتجهيز السطح لإعادة الرصف', en: 'Asphalt milling and surface preparation for repaving' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'الدرعية', en: 'Diriyah' },
     district: { ar: '', en: '' },
     category: 'roads',
     details: {
@@ -105,7 +108,7 @@ export const projects: Project[] = [
     id: 'curbstones-sidewalks',
     title: { ar: 'تركيب البردورات الخرسانية والأرصفة', en: 'Concrete curbstone and sidewalk installation' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'شقراء', en: 'Shaqra' },
     district: { ar: '', en: '' },
     category: 'roads',
     details: {
@@ -119,7 +122,7 @@ export const projects: Project[] = [
     id: 'traffic-safety-works',
     title: { ar: 'أعمال السلامة المرورية', en: 'Traffic safety works' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'الرياض', en: 'Riyadh' },
     district: { ar: '', en: '' },
     category: 'roads',
     details: {
@@ -133,7 +136,7 @@ export const projects: Project[] = [
     id: 'site-leveling-compaction',
     title: { ar: 'المسح والتسوية ودمك التربة', en: 'Site leveling survey and soil compaction' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'الخرج', en: 'Al-Kharj' },
     district: { ar: '', en: '' },
     category: 'excavation',
     details: {
@@ -147,7 +150,7 @@ export const projects: Project[] = [
     id: 'earthworks-heavy-equipment',
     title: { ar: 'الحفريات وتجهيز المواقع بالمعدات الثقيلة', en: 'Earthworks and site preparation with heavy equipment' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'الرياض', en: 'Riyadh' },
     district: { ar: '', en: '' },
     category: 'excavation',
     details: {
@@ -161,7 +164,7 @@ export const projects: Project[] = [
     id: 'foundation-rebar',
     title: { ar: 'أعمال حديد التسليح للقواعد الخرسانية', en: 'Rebar works for reinforced concrete foundations' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'الدرعية', en: 'Diriyah' },
     district: { ar: '', en: '' },
     category: 'excavation',
     details: {
@@ -175,7 +178,7 @@ export const projects: Project[] = [
     id: 'lighting-pole-cabling',
     title: { ar: 'سحب الكابلات الكهربائية داخل قاعدة عمود الإنارة', en: 'Cable pulling through a lighting pole base' },
     client: { ar: '', en: '' },
-    city: { ar: '', en: '' },
+    city: { ar: 'شقراء', en: 'Shaqra' },
     district: { ar: '', en: '' },
     category: 'lighting',
     details: {
@@ -200,7 +203,7 @@ export const projects: Project[] = [
       en: 'Supply and installation of 30 galvanized polygonal 8 m lighting poles with 150 W luminaires, 50×50×100 cm reinforced concrete bases, earth rods, fuse boxes and 4×25 mm armoured cables, plus on-site installation of 5 additional poles.',
     },
     featured: true,
-    ...withMedia(['project', 'video'], ['street-lights-dusk', 'lighting-pole-cables'], true),
+    ...withMedia(['project', 'video'], ['lighting-pole-8m-street', 'street-lights-dusk', 'lighting-pole-tall-palm', 'lighting-pole-cables'], true),
   },
   {
     id: 'obeikan-foundations',
@@ -281,6 +284,54 @@ export const projects: Project[] = [
       en: '10 mm weather-resistant acrylic sports flooring as part of the Saqrah Park rehabilitation project.',
     },
     ...withMedia(['sports'], ['sports-court-blue-aerial', 'tartan-running-track', 'golf-turf-green'], true),
+  },
+  {
+    id: 'diriyah-8m-poles',
+    title: {
+      ar: 'تركيب أعمدة إنارة مجلفنة 8 متر — الدرعية',
+      en: 'Installation of galvanized 8 m street lighting poles — Diriyah',
+    },
+    client: { ar: '', en: '' },
+    city: { ar: 'الدرعية', en: 'Diriyah' },
+    district: { ar: '', en: '' },
+    category: 'lighting',
+    details: {
+      ar: 'تركيب أعمدة إنارة مضلعة مجلفنة بارتفاع 8 أمتار على قواعد خرسانية، مع فوانيس LED وتمديد الكابلات المسلحة وربط التأريض على امتداد الطريق.',
+      en: 'Erection of galvanized polygonal 8 m street lighting poles on concrete bases, with LED luminaires, armoured cabling and earthing along the road.',
+    },
+    ...withMedia(['diriyah'], ['lighting-pole-8m-street', 'lighting-pole-tall-palm'], true),
+  },
+  {
+    id: 'shaqra-road-lighting',
+    title: {
+      ar: 'إنارة طرق وأعمدة مجلفنة — شقراء',
+      en: 'Road lighting with galvanized poles — Shaqra',
+    },
+    client: { ar: '', en: '' },
+    city: { ar: 'شقراء', en: 'Shaqra' },
+    district: { ar: '', en: '' },
+    category: 'lighting',
+    details: {
+      ar: 'توريد وفرد وتركيب أعمدة إنارة مجلفنة وتمديد الكابلات وتشغيل شبكة إنارة الطريق.',
+      en: 'Supply, laying-out and erection of galvanized lighting poles, cable laying and commissioning of the road lighting network.',
+    },
+    ...withMedia(['shaqra'], ['lighting-pole-tall-palm', 'street-lights-dusk', 'lighting-pole-cables'], true),
+  },
+  {
+    id: 'kharj-five-a-side-pitch',
+    title: {
+      ar: 'ملعب كرة قدم خماسي / عشب صناعي — الخرج',
+      en: '5-a-side artificial turf football pitch — Al-Kharj',
+    },
+    client: { ar: '', en: '' },
+    city: { ar: 'الخرج', en: 'Al-Kharj' },
+    district: { ar: '', en: '' },
+    category: 'sports',
+    details: {
+      ar: 'تنفيذ ملعب كرة قدم خماسي بعشب صناعي، يشمل تجهيز الأساس والتسوية، وتركيب العشب والتخطيط، والأسوار والمرمى، وكشافات الإنارة الليلية.',
+      en: 'Construction of a 5-a-side artificial turf football pitch: base preparation and leveling, turf laying and line marking, perimeter fencing and goals, and floodlighting for night play.',
+    },
+    ...withMedia(['pitch', 'football'], ['five-a-side-night-pitch', 'five-a-side-goal-floodlight', 'artificial-turf-pitch'], true),
   },
   {
     id: 'himiras-electrical',

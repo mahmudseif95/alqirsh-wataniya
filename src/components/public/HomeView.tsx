@@ -23,7 +23,7 @@ export function HomeView({ go }: { go: (id: string) => void }) {
   return (
     <>
       <section className="bg-deep text-on-deep">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:py-10">
           <div>
             <p className="font-display text-base font-bold text-gold-ink">{lang === 'ar' ? company.nameAr : company.nameEn}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-[1.25] sm:text-5xl lg:text-[3.4rem]">{t('heroTitle')}</h1>
@@ -42,7 +42,7 @@ export function HomeView({ go }: { go: (id: string) => void }) {
                 <Download size={18} aria-hidden /> {t('profileDownloadShort')}
               </button>
             </div>
-            <ul className="m-0 mt-10 flex list-none flex-wrap gap-x-6 gap-y-3 border-t border-on-deep/15 p-0 pt-6 text-sm font-bold text-on-deep/90">
+            <ul className="m-0 mt-7 flex list-none flex-wrap gap-x-6 gap-y-3 border-t border-on-deep/15 p-0 pt-5 text-sm font-bold text-on-deep/90">
               {badges.map((b) => (
                 <li key={b} className="flex items-center gap-2">
                   <BadgeCheck size={18} className="text-gold-ink" aria-hidden /> {b}
@@ -60,7 +60,7 @@ export function HomeView({ go }: { go: (id: string) => void }) {
       <section className="border-b border-line bg-surface" aria-label={t('introTitle')}>
         <ul className="m-0 mx-auto grid max-w-7xl list-none divide-line p-0 sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
           {highlights.map(([h, b]) => (
-            <li key={h} className="px-6 py-7">
+            <li key={h} className="px-6 py-5">
               <p className="font-display text-xl font-extrabold text-heading"><Iso>{t(h)}</Iso></p>
               <p className="mt-1 text-[15px] text-steel">{t(b)}</p>
             </li>
@@ -68,7 +68,7 @@ export function HomeView({ go }: { go: (id: string) => void }) {
         </ul>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6" aria-labelledby="scopes-h">
+      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6" aria-labelledby="scopes-h">
         <h2 id="scopes-h" className="text-2xl font-extrabold text-heading sm:text-3xl">{t('introTitle')}</h2>
         <p className="mt-1 max-w-3xl text-steel">{t('introText')}</p>
         <ul className="m-0 mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -86,7 +86,7 @@ export function HomeView({ go }: { go: (id: string) => void }) {
         </ul>
       </section>
 
-      <PartnersShowcase className="mx-auto max-w-7xl px-4 py-14 sm:px-6" />
+      <PartnersShowcase className="mx-auto max-w-7xl px-4 py-10 sm:px-6" />
     </>
   )
 }

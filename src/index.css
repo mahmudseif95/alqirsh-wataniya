@@ -197,6 +197,29 @@ html.dark .pole-svg { --pd-beam-op: 0.38; --pd-glow-op: 0.85; }
 .a4-sheet .bi small { color: #566580; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; }
 .a4-sheet table, .a4-sheet tr, .a4-sheet .keep { break-inside: avoid; }
 
+/* ---------- click-to-edit fields on the live sheet (screen only; invisible in print) ---------- */
+.ed { cursor: text; border-radius: 2px; outline: none; transition: background-color 0.12s, box-shadow 0.12s; overflow-wrap: anywhere; }
+.ed-block { display: block; }
+.ed-multi { white-space: pre-wrap; }
+.ed:empty { display: inline-block; min-width: 3.2em; }
+.ed:empty::before { content: attr(data-ph); color: #8a97ad; font-weight: 400; font-style: normal; }
+.ed:hover { background: rgb(200 157 60 / 0.14); box-shadow: 0 0 0 1pt rgb(200 157 60 / 0.6); }
+.ed:focus, .ed-on { background: #fff6dc; box-shadow: 0 0 0 1.5pt #c89d3c; }
+input.ed-input { font: inherit; color: inherit; border: 0; padding: 0; margin: 0; min-width: 0; width: 100%; text-align: inherit; }
+input.ed-date { min-width: 8.5em; }
+.a4-sheet td .ed-input, .a4-sheet td .ed { max-width: 100%; }
+/* per-row controls next to the sheet content, never printed */
+/* the sheet is always RTL and the # column is its right-most one, so a physical offset into the page margin is intended */
+.row-tools { position: absolute; right: -6.5mm; top: 50%; transform: translateY(-50%); }
+@media print {
+  .ed, .ed:hover, .ed:focus, .ed-on { background: none !important; box-shadow: none !important; outline: 0 !important; }
+  .ed:empty::before { content: '—'; color: inherit; }
+  .ed-optional:empty::before { content: ''; }
+  input.ed-input { appearance: none; }
+  input.ed-date::-webkit-calendar-picker-indicator { display: none; }
+  .a4-sheet li:has(> .ed:empty:only-child) { display: none; }
+}
+
 /* ruled stationery: 9mm line pitch, writing sits on the line */
 .ruled {
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(9mm - 0.4pt), #aab5c8 calc(9mm - 0.4pt), #aab5c8 9mm);

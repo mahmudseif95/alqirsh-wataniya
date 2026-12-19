@@ -4,11 +4,22 @@ import type { Partner } from '../types'
 
 const slotIcons = [Building2, Landmark, HardHat, Handshake]
 
-function Monogram({ name }: { name: string }) {
-  const letters = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')
+const AR_PREFIX = /^(?:(?:شركة|مؤسسة|مجموعة|مصنع|الشركة)\s+)+/
+const EN_PREFIX = /^(?:the|company|co\.?|est\.?|group)\s+/i
+
+/** Two-letter badge from the first meaningful word of the name: "Obeikan ..." -> OB, "شركة مراس" -> مر (never the shared "شركة" prefix). */
+export function monogram(name: Partner['name']): string {
+  const en = name.en.trim().replace(EN_PREFIX, '')
+  const latin = en.match(/[A-Za-z]{2}/)
+  if (latin && /^[A-Za-z]/.test(en)) return en.slice(0, 2).toUpperCase()
+  const ar = name.ar.trim().replace(AR_PREFIX, '').replace(/^ال(?=\S{3,})/, '')
+  return Array.from(ar.split(/\s+/)[0] ?? '').slice(0, 2).join('') || '؟'
+}
+
+function Monogram({ name }: { name: Partner['name'] }) {
   return (
-    <span className="grid size-16 shrink-0 place-items-center rounded-md bg-navy font-display text-xl font-extrabold text-gold" aria-hidden>
-      {letters}
+    <span className="grid size-16 shrink-0 place-items-center rounded-md bg-navy font-latin text-xl font-extrabold tracking-wide text-gold" aria-hidden dir="ltr">
+      {monogram(name)}
     </span>
   )
 }
@@ -32,7 +43,7 @@ export function PartnerCard({ p, i }: { p: Partner; i: number }) {
   }
   return (
     <li className="flex items-center gap-4 rounded-lg border border-line border-s-4 border-s-gold bg-surface p-5 shadow-sm">
-      {p.logo ? <img src={p.logo} alt="" className="size-16 shrink-0 rounded-md border border-line bg-surface object-contain p-1" /> : <Monogram name={name} />}
+      {p.logo ? <img src={p.logo} alt="" className="size-16 shrink-0 rounded-md border border-line bg-surface object-contain p-1" /> : <Monogram name={p.name} />}
       <span className="min-w-0">
         <span className="block font-display text-[17px] font-extrabold leading-snug text-heading">{name}</span>
         <span className="mt-0.5 block text-sm text-steel">{L(p.sector)}</span>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../../context/AppContext'
-import { contactEmails, contactPhones, nationalAddress } from '../../lib/format'
+import { nationalAddress } from '../../lib/format'
+import type { Company } from '../../types'
 import { CompanyLogo } from '../CompanyLogo'
 import { CompanyStamp } from '../CompanyStamp'
 
@@ -11,7 +12,31 @@ export interface DocOpts {
   signerName: string
   signerTitle: string
   sigImg: string
+  /** phones and e-mails printed in the footer (already filtered by the per-document show/hide switches) */
+  contacts: FooterContact[]
 }
+
+/** A phone or e-mail in the document footer. Edits made in Print Studio only affect printed documents. */
+export interface FooterContact {
+  key: string
+  kind: 'phone' | 'email'
+  value: string
+  name: string
+  show: boolean
+}
+export type ContactEdits = Record<string, Partial<Pick<FooterContact, 'value' | 'name' | 'show'>>>
+
+/** Company contacts with the per-document overrides applied (entries stay listed when hidden or empty). */
+export function footerContacts(c: Company, edits: ContactEdits): FooterContact[] {
+  const base: Omit<FooterContact, 'show'>[] = [
+    { key: 'p1', kind: 'phone', value: c.phone, name: c.phoneNameAr },
+    { key: 'p2', kind: 'phone', value: c.phone2, name: c.phone2NameAr },
+    { key: 'e1', kind: 'email', value: c.email, name: '' },
+    { key: 'e2', kind: 'email', value: c.email2, name: '' },
+  ]
+  return base.map((b) => ({ ...b, ...edits[b.key], show: edits[b.key]?.show ?? true }))
+}
+
 const OptsCtx = createContext<DocOpts | null>(null)
 export const DocOptsProvider = OptsCtx.Provider
 export const useDocOpts = () => {
@@ -48,10 +73,14 @@ export function AreaIn({ label, value, onChange, rows = 4, className }: { label:
 
 /* ---------- editor + A4 preview layout ---------- */
 export function DocLayout({ editor, children }: { editor: ReactNode; children: ReactNode }) {
+  const { t } = useApp()
   return (
     <div className="print-host grid items-start gap-6 xl:grid-cols-[380px_1fr]">
       <div className="space-y-4 rounded-lg border border-line bg-surface p-4 print:hidden">{editor}</div>
-      <Preview>{children}</Preview>
+      <div className="print-host min-w-0">
+        <p className="m-0 mb-2 rounded-md bg-gold/15 px-3 py-2 text-sm font-bold text-heading print:hidden">{t('inlineHint')}</p>
+        <Preview>{children}</Preview>
+      </div>
     </div>
   )
 }
@@ -82,28 +111,40 @@ function Preview({ children }: { children: ReactNode }) {
 /* ---------- sheet pieces ---------- */
 const ar = (s: string) => <span>{s}</span>
 
+/** "شركة القرش الوطنية للمقاولات العامة" -> two clean lines, so the long name never runs into the CR / VAT block. */
+function splitName(n: string): [string, string] {
+  const i = n.indexOf(' للمقاولات')
+  return i > 0 ? [n.slice(0, i), n.slice(i + 1)] : [n, '']
+}
+
 export function A4Sheet({ title, aside, banks, children }: { title?: { ar: string; en: string }; aside?: ReactNode; /** compact bank strip in the footer (letterhead) */ banks?: boolean; children: ReactNode }) {
   const { company: c } = useApp()
-  const phones = contactPhones(c)
+  const o = useDocOpts()
+  const phones = o.contacts.filter((x) => x.kind === 'phone' && x.show && x.value.trim())
+  const emails = o.contacts.filter((x) => x.kind === 'email' && x.show && x.value.trim())
   const bankList = c.banks.filter((b) => b.iban.trim())
+  const [nameA, nameB] = splitName(c.nameAr)
+  const muted = { color: '#566580' }
   return (
     <article className="a4-sheet" dir="rtl" lang="ar">
       <header className="keep">
-        <div className="flex items-center justify-between gap-4 pb-2.5" style={{ borderBottom: '2.4pt solid #0b1d3a' }}>
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-5 pb-2.5" style={{ borderBottom: '2.4pt solid #0b1d3a' }}>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <CompanyLogo className="h-[24mm] w-auto shrink-0" />
-            <div style={{ lineHeight: 1.3 }}>
-              <h2 className="m-0" style={{ fontSize: '15.5pt', fontWeight: 900, color: '#0b1d3a', whiteSpace: 'nowrap' }}>{c.nameAr}</h2>
-              <div dir="ltr" className="text-end" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '10pt', fontWeight: 700, color: '#8a6618' }}>{c.nameEn}</div>
-              <div style={{ fontSize: '8pt', color: '#566580' }}>{c.entityAr}</div>
-              <div dir="ltr" className="text-end" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '7.5pt', color: '#566580' }}>{c.entityEn}</div>
+            <div className="min-w-0" style={{ lineHeight: 1.3 }}>
+              <h2 className="m-0" style={{ fontSize: '15pt', fontWeight: 900, color: '#0b1d3a', lineHeight: 1.3 }}>
+                <span className="block">{nameA}</span>
+                {nameB && <span className="block">{nameB}</span>}
+              </h2>
+              <div dir="ltr" className="text-end" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '9.5pt', fontWeight: 700, color: '#8a6618', lineHeight: 1.3 }}>{c.nameEn}</div>
+              <div style={{ fontSize: '8pt', ...muted }}>{c.entityAr}</div>
+              <div dir="ltr" className="text-end" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '7.5pt', ...muted }}>{c.entityEn}</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div style={{ fontSize: '8.8pt', lineHeight: 1.7 }}>
+          <div className="flex shrink-0 items-center gap-3">
+            <div style={{ fontSize: '8.8pt', lineHeight: 1.8 }}>
               <div>س.ت <small dir="ltr" className="ltr-lat">CR</small> <b className="num">{c.cr}</b></div>
               <div>الرقم الضريبي <small dir="ltr" className="ltr-lat">VAT</small> <b className="num">{c.vat}</b></div>
-              {contactEmails(c).map((e) => <div key={e} className="num" style={{ textAlign: 'right' }}>{e}</div>)}
             </div>
             {aside}
           </div>
@@ -117,24 +158,38 @@ export function A4Sheet({ title, aside, banks, children }: { title?: { ar: strin
         )}
       </header>
       <div className="flex flex-1 flex-col">{children}</div>
-      <footer className="keep" style={{ marginTop: '10pt', paddingTop: '6pt', borderTop: '1.4pt solid #c89d3c', fontSize: '8.6pt', color: '#33425c', lineHeight: 1.5 }}>
-        <div className="flex justify-between gap-6">
-          <div style={{ flex: 1 }}>
+      <footer className="keep" style={{ marginTop: '10pt', paddingTop: '6pt', borderTop: '1.4pt solid #c89d3c', fontSize: '8.4pt', color: '#33425c', lineHeight: 1.55 }}>
+        {/* line 1: national address, Arabic and English side by side */}
+        <div className="grid grid-cols-2 gap-x-6">
+          <div>
             <b>العنوان الوطني:</b> {nationalAddress(c, 'ar').replace(/\(.*\)/, '').trim()} (العنوان المختصر: <b className="num">{c.shortAddress}</b>)
           </div>
-          <div dir="ltr" style={{ flex: 1, fontFamily: 'Plus Jakarta Sans' }}>
+          <div dir="ltr" style={{ fontFamily: 'Plus Jakarta Sans' }}>
             <b>National Address:</b> {nationalAddress(c, 'en').replace(/\(.*\)/, '').trim()} (Short Address: <b>{c.shortAddress}</b>)
           </div>
         </div>
-        <div className="num" style={{ textAlign: 'center', marginTop: '2pt', whiteSpace: 'normal' }}>
-          {phones.map((p, i) => (
-            <span key={p.phone}>{i > 0 && ' | '}{p.phone} <span style={{ fontFamily: 'Tajawal', color: '#566580' }}>({p.nameAr})</span></span>
-          ))}
-          {phones.length > 0 && ' | '}
-          {contactEmails(c).join(' | ')}
-        </div>
+        {/* line 2: contact people and numbers */}
+        {phones.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-0.5" style={{ marginTop: '3.5pt' }}>
+            {phones.map((p) => (
+              <span key={p.key}>
+                <span style={muted}>هاتف / Tel:</span> {p.name && <b>{p.name} </b>}<b className="num">{p.value}</b>
+              </span>
+            ))}
+          </div>
+        )}
+        {/* line 3: e-mails */}
+        {emails.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-0.5" style={{ marginTop: '1.5pt' }}>
+            {emails.map((m) => (
+              <span key={m.key}>
+                <span style={muted}>بريد / Email:</span> <span className="num">{m.value}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {banks && bankList.length > 0 && (
-          <div dir="ltr" className="num" style={{ textAlign: 'center', marginTop: '2pt', fontSize: '7.6pt', whiteSpace: 'normal' }}>
+          <div dir="ltr" className="num" style={{ textAlign: 'center', marginTop: '3pt', fontSize: '7.6pt', whiteSpace: 'normal' }}>
             {bankList.map((b, i) => <span key={b.id}>{i > 0 && ' | '}<b>{b.nameEn}</b> {b.iban}</span>)}
           </div>
         )}
@@ -169,7 +224,7 @@ export function MetaGrid({ rows }: { rows: { a: string; e: string; v: ReactNode 
 export const fmtDate = (d: string) => (d ? d.replaceAll('-', '/') : '')
 
 /** Signature line(s) with the optional stamp overlapping the company side. */
-export function SignBlock({ left }: { left?: { a: string; e: string; name?: string } }) {
+export function SignBlock({ left }: { left?: { a: string; e: string; name?: ReactNode } }) {
   const o = useDocOpts()
   const { company } = useApp()
   if (!o.sign && !o.stamp) return null

@@ -42,7 +42,7 @@ export function Letterhead() {
         <div
           key={bump}
           className={`${lines ? 'ruled' : ''} flex-1`}
-          style={{ minHeight: o.sign || o.stamp ? '150mm' : '190mm', lineHeight: '9mm', fontSize: '11.5pt', marginTop: '4mm', outline: 'none' }}
+          style={{ minHeight: o.sign || o.stamp ? '110mm' : '140mm', lineHeight: '9mm', fontSize: '11.5pt', marginTop: '4mm', outline: 'none' }}
           contentEditable
           suppressContentEditableWarning
           spellCheck={false}

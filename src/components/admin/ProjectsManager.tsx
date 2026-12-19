@@ -1,9 +1,9 @@
-import { ArrowDown, ArrowUp, Check, Circle, Loader2, Lock, Pencil, Plus, Star, Trash2, Upload, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Circle, Loader2, Pencil, Plus, Star, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../../context/AppContext'
-import { categories, cities, discoveredMedia, expectedMedia, projects as staticProjects } from '../../data/projects'
+import { categories, cities, discoveredMedia, expectedMedia } from '../../data/projects'
 import { deleteProject, errMsg, kindOf, MAX_BYTES, MEDIA_ACCEPT, newId, reorderProjects, saveProject, type MediaDraft } from '../../lib/cloud'
-import type { CategoryId, Project } from '../../types'
+import type { CategoryId, Localized, Project } from '../../types'
 import { Modal } from '../Modal'
 
 const sizeMb = (n: number) => `${Math.round(n / 1024 / 1024)} MB`
@@ -17,15 +17,17 @@ const toDrafts = (p?: Project): MediaDraft[] =>
       ]
     : []
 
-function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextOrder: number; onClose: () => void }) {
-  const { t, L, lang, reload, toast } = useApp()
+/** `fromSeed`: `initial` is a built-in project. Saving stores it as a normal (cloud) project and hides the built-in original. */
+function ProjectForm({ initial, fromSeed, nextOrder, onClose }: { initial?: Project; fromSeed?: boolean; nextOrder: number; onClose: () => void }) {
+  const { t, L, lang, reload, toast, hideSeeds } = useApp()
   const [titleAr, setTitleAr] = useState(initial?.title.ar ?? '')
   const [titleEn, setTitleEn] = useState(initial?.title.en ?? '')
   const [clientAr, setClientAr] = useState(initial?.client.ar ?? '')
   const [clientEn, setClientEn] = useState(initial?.client.en ?? '')
   // keep a city that is not in the list (e.g. typed directly in the database) instead of silently replacing it
-  const cityOptions = initial && !cities.some((c) => c.ar === initial.city.ar) ? [...cities, initial.city] : cities
-  const [city, setCity] = useState(initial?.city.ar || cities[0].ar)
+  const noCity: Localized = { ar: '', en: '' }
+  const cityOptions = initial && initial.city.ar && !cities.some((c) => c.ar === initial.city.ar) ? [noCity, ...cities, initial.city] : [noCity, ...cities]
+  const [city, setCity] = useState(initial ? initial.city.ar : cities[0].ar)
   const [districtAr, setDistrictAr] = useState(initial?.district.ar ?? '')
   const [districtEn, setDistrictEn] = useState(initial?.district.en ?? '')
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'roads')
@@ -37,7 +39,8 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
-  const id = useRef(initial?.id ?? newId()).current
+  const coverKey = files.find((f) => f.kind === 'image')?.key
+  const id = useRef(fromSeed ? newId() : (initial?.id ?? newId())).current
   const filesRef = useRef(files)
   filesRef.current = files
 
@@ -58,6 +61,12 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
     setFiles((s) => [...s, ...next])
   }
 
+  const makeCover = (key: string) =>
+    setFiles((s) => {
+      const f = s.find((x) => x.key === key)
+      return f && f.kind === 'image' ? [f, ...s.filter((x) => x.key !== key)] : s
+    })
+
   const drop = (key: string) =>
     setFiles((s) => {
       const f = s.find((x) => x.key === key)
@@ -69,7 +78,7 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
     if (!titleAr.trim()) return setError(t('titleRequired'))
     setBusy(true)
     setError('')
-    const cityL = cityOptions.find((c) => c.ar === city) ?? cityOptions[0]
+    const cityL = cityOptions.find((c) => c.ar === city) ?? noCity
     const both = (ar: string, en: string) => ({ ar: ar.trim(), en: en.trim() || ar.trim() })
     try {
       await saveProject(
@@ -83,12 +92,13 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
           details: both(detAr, detEn),
           completionDate: completion,
           featured,
-          sortOrder: initial?.sortOrder ?? nextOrder,
+          sortOrder: fromSeed ? nextOrder : (initial?.sortOrder ?? nextOrder),
           media: files,
         },
-        initial,
+        fromSeed ? undefined : initial,
         (done, total) => setProgress(total > 0 ? `${t('uploadingN')} ${done}/${total}` : ''),
       )
+      if (fromSeed && initial) await hideSeeds([initial.id]) // the edited copy replaces the built-in original
       await reload()
       toast(t('saved'))
       onClose()
@@ -140,7 +150,7 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
         <div>
           <label className="field-label" htmlFor="p-city">{t('cityLabel')}</label>
           <select id="p-city" className="field" value={city} onChange={(e) => setCity(e.target.value)}>
-            {cityOptions.map((c) => <option key={c.ar} value={c.ar}>{lang === 'ar' ? c.ar : c.en}</option>)}
+            {cityOptions.map((c) => <option key={c.ar || 'none'} value={c.ar}>{c.ar ? (lang === 'ar' ? c.ar : c.en) : t('noCity')}</option>)}
           </select>
         </div>
         <div>
@@ -178,12 +188,17 @@ function ProjectForm({ initial, nextOrder, onClose }: { initial?: Project; nextO
           {files.length > 0 && (
             <ul className="m-0 mt-3 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5">
               {files.map((f, n) => (
-                <li key={f.key} className="relative aspect-square overflow-hidden rounded border border-line bg-black">
+                <li key={f.key} className={`relative aspect-square overflow-hidden rounded border bg-black ${f.key === coverKey ? 'border-gold border-2' : 'border-line'}`}>
                   {f.kind === 'image' ? <img src={f.url} alt="" className="size-full object-cover" /> : <video src={f.url} muted preload="metadata" className="size-full object-cover" />}
                   <button onClick={() => drop(f.key)} disabled={busy} className="absolute end-1 top-1 grid size-6 place-items-center rounded-full bg-navy/90 text-white" aria-label={`${t('remove')} ${n + 1}`}>
                     <X size={14} aria-hidden />
                   </button>
                   {f.file && <span className="absolute bottom-1 start-1 rounded bg-gold px-1.5 text-[10px] font-extrabold text-navy">NEW</span>}
+                  {f.key === coverKey ? (
+                    <span className="absolute start-1 top-1 inline-flex items-center gap-1 rounded bg-gold px-1.5 text-[10px] font-extrabold text-navy"><Star size={10} className="fill-navy" aria-hidden />{t('coverBadge')}</span>
+                  ) : f.kind === 'image' ? (
+                    <button type="button" onClick={() => makeCover(f.key)} disabled={busy} className="absolute start-1 top-1 rounded bg-navy/90 px-1.5 text-[10px] font-bold text-white hover:bg-navy" title={t('makeCover')}>{t('makeCover')}</button>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -227,8 +242,8 @@ function MediaHelper() {
 }
 
 export function ProjectsManager() {
-  const { t, L, cloudProjects, cloud, reload, toast } = useApp()
-  const [form, setForm] = useState<{ edit?: Project } | null>(null)
+  const { t, L, cloudProjects, seedProjects, cloud, reload, toast, hideSeeds } = useApp()
+  const [form, setForm] = useState<{ edit?: Project; seed?: boolean } | null>(null)
   const [busyId, setBusyId] = useState('')
   const [error, setError] = useState('')
 
@@ -250,12 +265,13 @@ export function ProjectsManager() {
     setBusyId('')
   }
 
-  const remove = async (p: Project) => {
+  const remove = async (p: Project, seed = false) => {
     if (!window.confirm(t('pmDeleteConfirm'))) return
     setBusyId(p.id)
     setError('')
     try {
-      await deleteProject(p)
+      if (seed) await hideSeeds([p.id])
+      else await deleteProject(p)
       await reload()
       toast(t('pmDelete'))
     } catch (e) {
@@ -282,7 +298,7 @@ export function ProjectsManager() {
 
       <ul className="m-0 mt-6 list-none divide-y divide-line border-y border-line bg-surface p-0" aria-busy={cloud.loading}>
         {cloud.loading && [0, 1, 2].map((i) => <li key={i} className="px-4 py-4"><div className="h-5 w-1/2 animate-pulse rounded bg-line" /><div className="mt-2 h-4 w-1/3 animate-pulse rounded bg-line" /></li>)}
-        {!cloud.loading && cloudProjects.length === 0 && <li className="p-6 text-center text-steel">{t('pmEmpty')}</li>}
+        {!cloud.loading && cloudProjects.length === 0 && seedProjects.length === 0 && <li className="p-6 text-center text-steel">{t('pmEmpty')}</li>}
         {cloudProjects.map((p, i) => (
           <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="flex flex-col">
@@ -311,19 +327,35 @@ export function ProjectsManager() {
             </button>
           </li>
         ))}
-        {staticProjects.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-4 bg-paper px-4 py-3">
-            <Lock size={16} className="shrink-0 text-steel" aria-hidden />
+        {seedProjects.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <div className="w-[34px] shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
-              <p className="m-0 truncate font-display font-extrabold text-heading" dir="auto">{L(p.title)}</p>
-              <p className="m-0 text-sm text-steel">{t('pmStatic')}</p>
+              <p className="m-0 flex items-center gap-2 truncate font-display font-extrabold text-heading" dir="auto">
+                <span className="truncate">{L(p.title)}</span>
+                <span className="shrink-0 rounded bg-paper px-2 py-0.5 text-xs font-bold text-steel">{t('pmDefaultBadge')}</span>
+              </p>
+              <p className="m-0 text-sm text-steel">
+                {L(categories.find((c) => c.id === p.category)!.label)}{L(p.city) ? ` - ${L(p.city)}` : ''} - {p.images.length} {t('photos')} / {p.videos.length} {t('videos')}
+              </p>
             </div>
+            {busyId === p.id && <Loader2 size={18} className="animate-spin text-steel" aria-label={t('loadingLabel')} />}
+            <button onClick={() => setForm({ edit: p, seed: true })} disabled={!!busyId || cloud.loading} className={act}>
+              <Pencil size={15} aria-hidden /> {t('pmEdit')}
+            </button>
+            <button
+              onClick={() => remove(p, true)}
+              disabled={!!busyId || cloud.loading}
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-40 dark:text-red-300 dark:hover:bg-red-950/50"
+            >
+              <Trash2 size={15} aria-hidden /> {t('pmDelete')}
+            </button>
           </li>
         ))}
       </ul>
 
       <MediaHelper />
-      {form && <ProjectForm key={form.edit?.id ?? 'new'} initial={form.edit} nextOrder={nextOrder} onClose={() => setForm(null)} />}
+      {form && <ProjectForm key={form.edit?.id ?? 'new'} initial={form.edit} fromSeed={form.seed} nextOrder={nextOrder} onClose={() => setForm(null)} />}
     </div>
   )
 }

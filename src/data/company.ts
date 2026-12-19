@@ -38,9 +38,9 @@ export const defaultCompany: Company = {
   whatsapp: '966530571910',
   iban: '',
   banks: [
-    { id: 'snb', nameAr: 'البنك الأهلي السعودي (SNB)', nameEn: 'SNB', iban: 'SA49100000-74900000494504' },
-    { id: 'riyad', nameAr: 'بنك الرياض', nameEn: 'Riyad Bank', iban: 'SA152000000-2996992869940' },
-    { id: 'rajhi', nameAr: 'مصرف الراجحي', nameEn: 'AlRajhi Bank', iban: 'SA898000020-4608019435761' },
+    { id: 'snb', nameAr: 'البنك الأهلي السعودي (SNB)', nameEn: 'SNB', iban: 'SA4910000074900000494504' },
+    { id: 'riyad', nameAr: 'بنك الرياض', nameEn: 'Riyad Bank', iban: 'SA1520000002996992869940' },
+    { id: 'rajhi', nameAr: 'مصرف الراجحي', nameEn: 'AlRajhi Bank', iban: 'SA8980000204608019435761' },
   ],
   beneficiaryAr: 'شركة القرش الوطنية',
   beneficiaryEn: 'AlQirsh AlWataniya Co.',
@@ -67,6 +67,7 @@ export const defaultCompany: Company = {
     'الأسعار بالريال السعودي، وتُضاف ضريبة القيمة المضافة 15% على إجمالي جدول الكميات.',
     'يخضع هذا المستند لأنظمة المملكة العربية السعودية.',
   ].join('\n'),
+  hiddenSeeds: [],
   certChecks: [
     'اختبار العزل الكهربائي للكابلات',
     'قياس مقاومة التأريض',

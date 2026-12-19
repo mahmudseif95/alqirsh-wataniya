@@ -18,6 +18,19 @@ export function totals(items: { qty: number; price: number }[], vatRate = 0.15) 
   return { subtotal, vat, total: round2(subtotal + vat) }
 }
 
+/** IBANs are stored and printed as one unbroken string so they can be pasted straight into a banking app. */
+export const cleanIban = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
+
+/** Normalises values that may come from older saved data (localStorage / cloud). */
+export function normalizeCompany(c: Company): Company {
+  return {
+    ...c,
+    iban: cleanIban(c.iban ?? ''),
+    banks: (c.banks ?? []).map((b) => ({ ...b, iban: cleanIban(b.iban) })),
+    hiddenSeeds: Array.isArray(c.hiddenSeeds) ? c.hiddenSeeds : [],
+  }
+}
+
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text)

@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext'
 import type { DictKey } from '../../data/i18n'
 import { Completion } from '../docs/Completion'
 import { Contract } from '../docs/Contract'
-import { DocOptsProvider, type DocOpts } from '../docs/DocParts'
+import { DocOptsProvider, footerContacts, type ContactEdits, type DocOpts } from '../docs/DocParts'
 import { Invoice } from '../docs/Invoice'
 import { Letterhead } from '../docs/Letterhead'
 import { Quotation } from '../docs/Quotation'
@@ -26,8 +26,11 @@ export function PrintStudio() {
   const [signerName, setSignerName] = useState('')
   const [signerTitle, setSignerTitle] = useState('المدير العام')
   const [sigImg, setSigImg] = useState('')
+  const [edits, setEdits] = useState<ContactEdits>({})
+  const contacts = footerContacts(company, edits)
+  const editContact = (key: string, patch: ContactEdits[string]) => setEdits((s) => ({ ...s, [key]: { ...s[key], ...patch } }))
 
-  const opts: DocOpts = { stamp, sign, signerName, signerTitle, sigImg }
+  const opts: DocOpts = { stamp, sign, signerName, signerTitle, sigImg, contacts }
 
   const onSig = (f?: File) => {
     if (!f) return
@@ -83,6 +86,31 @@ export function PrintStudio() {
           </button>
         </div>
         <p className="mt-2 text-sm text-steel">{t('printHint')}</p>
+
+        <fieldset className="mt-4 min-w-0 rounded-lg border border-line bg-surface p-4">
+          <legend className="px-2 font-display text-base font-extrabold text-heading">{t('footerContacts')}</legend>
+          <p className="m-0 mb-3 text-sm text-steel">{t('footerContactsHint')}</p>
+          <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
+            {contacts.map((c) => (
+              <li key={c.key} className={`flex flex-wrap items-end gap-2 rounded-md border border-line bg-paper p-3 ${c.show ? '' : 'opacity-60'}`}>
+                <label className="flex items-center gap-2 pb-2 text-sm font-bold text-heading">
+                  <input type="checkbox" className="size-5 accent-navy" checked={c.show} onChange={(e) => editContact(c.key, { show: e.target.checked })} />
+                  {c.kind === 'phone' ? t('contactPhone') : t('contactEmail')}
+                </label>
+                {c.kind === 'phone' && (
+                  <label className="min-w-32 flex-1">
+                    <span className="field-label">{t('contactName')}</span>
+                    <input className="field" dir="auto" value={c.name} onChange={(e) => editContact(c.key, { name: e.target.value })} />
+                  </label>
+                )}
+                <label className="min-w-32 flex-1">
+                  <span className="field-label">{c.kind === 'phone' ? t('contactNumber') : t('contactEmail')}</span>
+                  <input className="field" dir="ltr" value={c.value} onChange={(e) => editContact(c.key, { value: e.target.value })} />
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
       </div>
 
       <DocOptsProvider value={opts}>
