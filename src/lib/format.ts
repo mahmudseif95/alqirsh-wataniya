@@ -23,8 +23,11 @@ export const cleanIban = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
 
 /** Normalises values that may come from older saved data (localStorage / cloud). */
 export function normalizeCompany(c: Company): Company {
+  // The national address was corrected (SPL proof): replace the superseded values still saved in localStorage / the cloud row.
+  const legacy = c.shortAddress === 'RFJD7537' || c.buildingNo === '7537' || c.secondaryNo === '2662' || c.proofNo === '1072964407'
   return {
     ...c,
+    ...(legacy ? { shortAddress: 'RFJA7573', buildingNo: '7573', secondaryNo: '2645', proofNo: '1080046112' } : {}),
     iban: cleanIban(c.iban ?? ''),
     banks: (c.banks ?? []).map((b) => ({ ...b, iban: cleanIban(b.iban) })),
     hiddenSeeds: Array.isArray(c.hiddenSeeds) ? c.hiddenSeeds : [],
@@ -65,13 +68,13 @@ export function normalizeSaPhone(input: string): string {
 /** "9665xxxxxxxx" -> "05xxxxxxxx" for editing. */
 export const toLocalSa = (n: string) => (/^9665\d{8}$/.test(n) ? '0' + n.slice(3) : n)
 
-type AddressFields = Pick<Company, 'countryAr' | 'countryEn' | 'cityAr' | 'cityEn' | 'districtAr' | 'districtEn' | 'streetAr' | 'streetEn' | 'buildingNo' | 'secondaryNo' | 'shortAddress'>
+type AddressFields = Pick<Company, 'countryAr' | 'countryEn' | 'cityAr' | 'cityEn' | 'districtAr' | 'districtEn' | 'streetAr' | 'streetEn' | 'buildingNo' | 'secondaryNo' | 'shortAddress' | 'postal'>
 
-/** Full national address in one line, in the official order (country - city - district - street - building - secondary). */
+/** Full national address in one line, in the official order (country - city - district - street - building - secondary - postal code). */
 export function nationalAddress(c: AddressFields, lang: 'ar' | 'en'): string {
   return lang === 'ar'
-    ? `${c.countryAr} - ${c.cityAr} - ${c.districtAr} - ${c.streetAr} - مبنى ${c.buildingNo} - فرعي ${c.secondaryNo} (العنوان المختصر: ${c.shortAddress})`
-    : `${c.countryEn} - ${c.cityEn} - ${c.districtEn} - ${c.streetEn} - Building ${c.buildingNo} - Secondary ${c.secondaryNo} (Short Address: ${c.shortAddress})`
+    ? `${c.countryAr} - ${c.cityAr} - ${c.districtAr} - ${c.streetAr} - مبنى ${c.buildingNo} - فرعي ${c.secondaryNo} - الرمز البريدي ${c.postal} (العنوان المختصر: ${c.shortAddress})`
+    : `${c.countryEn} - ${c.cityEn} - ${c.districtEn} - ${c.streetEn} - Building ${c.buildingNo} - Secondary ${c.secondaryNo} - Postal Code ${c.postal} (Short Address: ${c.shortAddress})`
 }
 
 /** The company's phone numbers (those that are filled in) with the contact person's name. */

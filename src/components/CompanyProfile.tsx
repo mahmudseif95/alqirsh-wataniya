@@ -49,6 +49,11 @@ export function CompanyProfile() {
       ],
     },
   ]
+  const accs: { label: string; value: string; rows: [string, string][] }[] = [
+    { label: t('accChamber'), value: '1144986', rows: [[t('accChamberClass'), t('accChamberClassVal')], [t('accValidUntil'), '16/06/2027']] },
+    { label: t('accNitaqat'), value: '40.0%', rows: [[t('accNitaqatBand'), t('accNitaqatBandVal')]] },
+    { label: t('accGosi'), value: '655493123', rows: [[t('accGosiSafety'), t('accGosiSafetyVal')], [t('accPeriod'), '2025/08/15 – 2026/08/15']] },
+  ]
   const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 2)
   const named = partners.filter((p) => !p.placeholder)
   const addr = nationalAddress(c, lang)
@@ -66,9 +71,9 @@ export function CompanyProfile() {
     <div className="profile-doc" aria-hidden>
       {/* ---------- page 1: cover, overview, credentials ---------- */}
       <section className="profile-page">
-        <div style={{ background: navy, color: '#fff', padding: '16mm 14mm 14mm', borderBottom: `3mm solid ${gold}`, height: '112mm', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ background: navy, color: '#fff', padding: '10mm 14mm 9mm', borderBottom: `3mm solid ${gold}`, height: '80mm', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8mm' }}>
-            <CompanyLogo tone="dark" className="h-[38mm] w-auto shrink-0" />
+            <CompanyLogo tone="dark" className="h-[30mm] w-auto shrink-0" />
             <div>
               <div style={{ fontFamily: 'Cairo, Plus Jakarta Sans, sans-serif', fontSize: '24pt', fontWeight: 900, lineHeight: 1.25 }}>{ar ? c.nameAr : c.nameEn}</div>
               <div dir="ltr" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '12pt', fontWeight: 700, color: gold, textAlign: ar ? 'right' : 'left' }}>{ar ? c.nameEn : c.nameAr}</div>
@@ -76,12 +81,12 @@ export function CompanyProfile() {
             </div>
           </div>
           <div>
-            <div style={{ fontFamily: 'Cairo, Plus Jakarta Sans, sans-serif', fontSize: '26pt', fontWeight: 800, lineHeight: 1.3, maxWidth: '150mm' }}>{t('heroTitle')}</div>
-            <div style={{ fontSize: '11pt', opacity: 0.85, marginTop: '3mm', maxWidth: '150mm' }}>{t('heroSub')}</div>
+            <div style={{ fontFamily: 'Cairo, Plus Jakarta Sans, sans-serif', fontSize: '22pt', fontWeight: 800, lineHeight: 1.3, maxWidth: '160mm' }}>{t('heroTitle')}</div>
+            <div style={{ fontSize: '10pt', opacity: 0.85, marginTop: '2mm', maxWidth: '160mm' }}>{t('heroSub')}</div>
           </div>
         </div>
 
-        <div style={{ padding: '10mm 14mm 0' }}>
+        <div style={{ padding: '7mm 14mm 0' }}>
           <H>{t('aboutTitle')}</H>
           <p style={{ margin: 0, fontSize: '11.5pt', lineHeight: 1.75 }}>{t('aboutText')}</p>
           <div style={{ marginTop: '5mm', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '3mm' }}>
@@ -93,7 +98,7 @@ export function CompanyProfile() {
             ))}
           </div>
 
-          <div style={{ marginTop: '9mm' }}>
+          <div style={{ marginTop: '6mm' }}>
             <H>{t('credTitle')}</H>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4mm' }}>
               {creds.map((cr) => (
@@ -112,6 +117,24 @@ export function CompanyProfile() {
             <p style={{ margin: '4mm 0 0', fontSize: '9.5pt' }}>
               <b>{t('credEntity')}:</b> {ar ? c.entityAr : c.entityEn} &nbsp;|&nbsp; <b>{t('credFiling')}:</b> {c.vatFiling[lang]} &nbsp;|&nbsp; <b>{t('credEmail')}:</b> <bdi className="ltr-num">{emails.join(' | ')}</bdi>
             </p>
+          </div>
+
+          <div style={{ marginTop: '5mm' }}>
+            <H>{t('accTitle')}</H>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4mm' }}>
+              {accs.map((cr) => (
+                <div key={cr.label} style={{ border: `0.8pt solid #cfd6e2`, borderTop: `1.2mm solid ${gold}`, padding: '3mm', borderRadius: '1mm', breakInside: 'avoid' }}>
+                  <div style={{ fontSize: '8.5pt', fontWeight: 700, color: '#8a6618' }}>{cr.label}</div>
+                  <div className="ltr-num" style={{ fontSize: '14pt', fontWeight: 800, color: navy, margin: '0.5mm 0 1.5mm' }}>{cr.value}</div>
+                  {cr.rows.map(([k, v]) => (
+                    <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '2mm', fontSize: '8.5pt', borderTop: '0.5pt solid #e3e8f0', padding: '0.8mm 0' }}>
+                      <span style={{ color: '#566580' }}>{k}</span>
+                      <b><bdi>{v}</bdi></b>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
         {bar}

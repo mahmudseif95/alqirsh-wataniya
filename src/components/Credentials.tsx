@@ -33,11 +33,13 @@ function Row({ k, v }: { k: string; v: string }) {
   )
 }
 
+type Cell = { label: string; value: string; rows: string[][]; copy?: boolean }
+
 /** Three official registration cells (CR, VAT, national address) with one-click copy. */
 export function CredentialCells() {
   const { t, lang, company: c } = useApp()
   const ar = lang === 'ar'
-  const cells = [
+  const cells: Cell[] = [
     {
       label: t('credCr'),
       value: c.cr,
@@ -68,6 +70,43 @@ export function CredentialCells() {
       ],
     },
   ]
+  return <CellGrid cells={cells} />
+}
+
+/** Verified accreditations: Riyadh Chamber, Qiwa / Nitaqat and GOSI (static, from the official certificates). */
+export function AccreditationCells() {
+  const { t } = useApp()
+  const cells: Cell[] = [
+    {
+      label: t('accChamber'),
+      value: '1144986',
+      rows: [
+        [t('accChamberClass'), t('accChamberClassVal')],
+        [t('accValidUntil'), '16/06/2027'],
+      ],
+    },
+    {
+      label: t('accNitaqat'),
+      value: '40.0%',
+      copy: false,
+      rows: [
+        [t('accNitaqatBand'), t('accNitaqatBandVal')],
+        [t('accNitaqatRate'), '40.0%'],
+      ],
+    },
+    {
+      label: t('accGosi'),
+      value: '655493123',
+      rows: [
+        [t('accGosiSafety'), t('accGosiSafetyVal')],
+        [t('accPeriod'), '2025/08/15 – 2026/08/15'],
+      ],
+    },
+  ]
+  return <CellGrid cells={cells} />
+}
+
+function CellGrid({ cells }: { cells: Cell[] }) {
   return (
     <div className="grid divide-line border-y-2 border-heading md:grid-cols-3 md:divide-x">
       {cells.map((cell, i) => (
@@ -75,7 +114,7 @@ export function CredentialCells() {
           <p className="font-display text-sm font-bold text-gold-ink">{cell.label}</p>
           <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
             <p className="ltr-num text-2xl font-extrabold tracking-wide text-heading sm:text-[1.65rem]">{cell.value}</p>
-            <CopyBtn value={cell.value} />
+            {cell.copy !== false && <CopyBtn value={cell.value} />}
           </div>
           <dl className="m-0 mt-4">
             {cell.rows.map(([k, v]) => (

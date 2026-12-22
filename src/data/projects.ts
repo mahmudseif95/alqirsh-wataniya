@@ -161,6 +161,20 @@ export const projects: Project[] = [
     videos: [],
   },
   {
+    id: 'rock-breaking-site-prep',
+    title: { ar: 'تكسير صخور وتجهيز مواقع بحفارة Volvo EC210B ومطرقة هيدروليكية', en: 'Rock breaking and site preparation with a Volvo EC210B excavator and hydraulic breaker' },
+    client: { ar: '', en: '' },
+    city: { ar: '', en: '' },
+    district: { ar: '', en: '' },
+    category: 'excavation',
+    details: {
+      ar: 'حفارة Volvo EC210B زاحفة مجهزة بمطرقة هيدروليكية لتكسير الصخور وتجهيز الموقع، مع حفارة ثانية تعمل في الخلفية وركام الصخور المكسّرة جاهز للترحيل.',
+      en: 'A Volvo EC210B crawler excavator fitted with a hydraulic rock breaker clearing rock and preparing the site, with a second excavator working in the background and broken rock stacked for haul-away.',
+    },
+    images: photo('excavator-volvo-breaker'),
+    videos: [],
+  },
+  {
     id: 'foundation-rebar',
     title: { ar: 'أعمال حديد التسليح للقواعد الخرسانية', en: 'Rebar works for reinforced concrete foundations' },
     client: { ar: '', en: '' },

@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext'
 import { contactEmails, nationalAddress } from '../../lib/format'
 import { printProfile } from '../../lib/printProfile'
 import { BrandEmblem } from '../BrandEmblem'
-import { CredentialCells } from '../Credentials'
+import { AccreditationCells, CredentialCells } from '../Credentials'
 import { PartnersShowcase } from '../PartnersShowcase'
 
 export function AboutView() {
@@ -26,6 +26,10 @@ export function AboutView() {
       <h2 className="mt-14 text-2xl font-extrabold text-heading">{t('credTitle')}</h2>
       <p className="mt-1 text-steel">{t('aboutCredIntro')}</p>
       <div className="mt-6"><CredentialCells /></div>
+
+      <h2 className="mt-12 text-2xl font-extrabold text-heading">{t('accTitle')}</h2>
+      <p className="mt-1 text-steel">{t('accIntro')}</p>
+      <div className="mt-6"><AccreditationCells /></div>
 
       <dl className="m-0 mt-8 grid gap-y-3 sm:grid-cols-[auto_1fr] sm:gap-x-8">
         <dt className="font-bold text-steel">{t('aboutAddressFull')}</dt>
