@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { defaultCompany } from '../data/company'
 import type { CategoryId, Company, Localized, Partner, Project } from '../types'
-import { cleanIban } from './format'
+import { cleanEmail, cleanIban } from './format'
 import { BUCKET, supabase } from './supabase'
 
 /* ───────────── helpers ───────────── */
@@ -330,7 +330,7 @@ export async function saveCompany(c: Company, logoFile: File | undefined, previo
   const uploaded: string[] = []
   try {
     const logo = await resolveLogo(c.logo, logoFile, 'branding', uploaded)
-    c = { ...c, iban: cleanIban(c.iban), banks: c.banks.map((b) => ({ ...b, iban: cleanIban(b.iban) })) }
+    c = { ...c, email: cleanEmail(c.email), email2: cleanEmail(c.email2), iban: cleanIban(c.iban), banks: c.banks.map((b) => ({ ...b, iban: cleanIban(b.iban) })) }
     const { phone, whatsapp, email, siteUrl, iban, quoteValidDays, quotePayment, quoteExecution, quoteExtra, certChecks, stampOn, logo: _logo, ...extra } = c
     void _logo
     const row = {

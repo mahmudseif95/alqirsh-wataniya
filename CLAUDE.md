@@ -61,7 +61,7 @@ React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`). Static SPA
 - VAT: `313064939600003` · TIN `3130649396` · certificate `100251144286871` · effective 2025/08/01 · quarterly filing
 - National address (SPL proof): short `RFJA7573`, building `7573`, secondary `2645`, Wadi Al Ghil St, Al Qadisiyah, Riyadh 13261, proof no. `1080046112`. `normalizeCompany` migrates the superseded `RFJD7537/7537/2662` and proof `1072964407` values still saved in localStorage/cloud.
 - Accreditations (shown in `AboutView` + `CompanyProfile`, `AccreditationCells` in `Credentials.tsx`): Riyadh Chamber `1144986` (First Class, valid until 16/06/2027) · Nitaqat Small Green Class A, 40.0% · GOSI `655493123`, 0 work injuries (2025/08/15 – 2026/08/15)
-- Email: ALQIRSHNATIONAL@GMAIL.COM | GM@alqirsh.com.sa
+- Email (always lowercase; `normalizeCompany` enforces it): alqirshnational@gmail.com | gm@alqirsh.com.sa
 - Phones: 0530571910 (Mr. Ahmad Saif) | 0546995522 (Mr. Mohammad Abdelmajid Samri)
 - Banks (beneficiary شركة القرش الوطنية): SNB `SA4910000074900000494504` · Riyad Bank `SA1520000002996992869940` · AlRajhi `SA8980000204608019435761` (`Company.banks`, printed by `docs/BoqParts.tsx` `BankAccounts`)
 - Footer credit: `شركة القرش الوطنية للمقاولات العامة © 2026 | Powered by Zolfa Tech Est.`

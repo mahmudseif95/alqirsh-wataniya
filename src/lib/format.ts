@@ -21,6 +21,9 @@ export function totals(items: { qty: number; price: number }[], vatRate = 0.15) 
 /** IBANs are stored and printed as one unbroken string so they can be pasted straight into a banking app. */
 export const cleanIban = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
 
+/** E-mail addresses are stored and printed in lowercase. */
+export const cleanEmail = (s: string) => (s ?? '').trim().toLowerCase()
+
 /** Normalises values that may come from older saved data (localStorage / cloud). */
 export function normalizeCompany(c: Company): Company {
   // The national address was corrected (SPL proof): replace the superseded values still saved in localStorage / the cloud row.
@@ -28,6 +31,8 @@ export function normalizeCompany(c: Company): Company {
   return {
     ...c,
     ...(legacy ? { shortAddress: 'RFJA7573', buildingNo: '7573', secondaryNo: '2645', proofNo: '1080046112' } : {}),
+    email: cleanEmail(c.email),
+    email2: cleanEmail(c.email2),
     iban: cleanIban(c.iban ?? ''),
     banks: (c.banks ?? []).map((b) => ({ ...b, iban: cleanIban(b.iban) })),
     hiddenSeeds: Array.isArray(c.hiddenSeeds) ? c.hiddenSeeds : [],
